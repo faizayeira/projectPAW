@@ -8,6 +8,15 @@ Route::get('/', function () {
     return view('welcome');
 })->name('home');
 
+// Katalog Produk
+Route::get('/catalog', [App\Http\Controllers\ProductController::class, 'index'])
+    ->name('catalog');
+
+// Detail Produk
+Route::get('/product/{id}', [App\Http\Controllers\ProductController::class, 'show'])
+    ->where('id', '[0-9]+')
+    ->name('product.detail');
+
 // Register
 Route::get('/register', [AuthController::class, 'showRegister'])
     ->name('register');

@@ -61,7 +61,7 @@
 <a class="relative py-2 text-sm font-medium text-on-surface-muted hover:text-primary transition-colors" href="#about">
           About Us
         </a>
-<a class="relative py-2 text-sm font-medium text-on-surface-muted hover:text-primary transition-colors" href="#katalog">
+<a class="relative py-2 text-sm font-medium text-on-surface-muted hover:text-primary transition-colors" href="{{ route('catalog') }}">
           Katalog Produk
         </a>
 </nav>
@@ -131,7 +131,7 @@
             </p>
 
             <div class="pt-2">
-                <a class="inline-flex items-center justify-center gap-3 px-8 py-4 rounded-xl bg-primary hover:bg-primary-dark text-white font-medium text-base tracking-wide transition-all shadow-md hover:shadow-lg transform hover:-translate-y-0.5" href="#katalog">
+                <a class="inline-flex items-center justify-center gap-3 px-8 py-4 rounded-xl bg-primary hover:bg-primary-dark text-white font-medium text-base tracking-wide transition-all shadow-md hover:shadow-lg transform hover:-translate-y-0.5" href="{{ route('catalog') }}">
                     <span>Jelajahi Produk</span>
                     <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
                 </a>
@@ -307,7 +307,7 @@
 <span class="text-[11px] block uppercase tracking-wider text-white/80">Kode Promo</span>
 <span class="font-mono text-lg font-bold tracking-widest text-white">PAGIHANGAT15</span>
 </div>
-<a class="px-6 py-3.5 rounded-xl bg-primary hover:bg-primary-dark text-white font-medium text-sm transition-all shadow-md" href="#katalog">
+<a class="px-6 py-3.5 rounded-xl bg-primary hover:bg-primary-dark text-white font-medium text-sm transition-all shadow-md" href="{{ route('catalog') }}">
               Lihat Detail Promo
             </a>
 </div>
@@ -384,7 +384,7 @@
 <a class="hover:text-primary transition-colors" href="#about">About Us</a>
 </li>
 <li>
-<a class="hover:text-primary transition-colors" href="#katalog">Katalog Produk</a>
+<a class="hover:text-primary transition-colors" href="{{ route('catalog') }}">Katalog Produk</a>
 </li>
 </ul>
 </div>
