@@ -27,6 +27,22 @@ class User extends Authenticatable
     {
         return [
             'password' => 'hashed',
+            'role' => 'string',
         ];
+    }
+
+    public function cart()
+    {
+        return $this->hasOne(Cart::class);
+    }
+
+    public function orders()
+    {
+        return $this->hasMany(Order::class);
+    }
+
+    public function loyaltyAccount()
+    {
+        return $this->hasOne(LoyaltyAccount::class);
     }
 }

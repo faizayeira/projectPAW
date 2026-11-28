@@ -12,18 +12,17 @@ class ProductController extends Controller
      */
     public function index()
     {
-        $products = Product::where('is_active', true)->orderBy('name')->get();
+        $products = Product::with('category')->where('is_active', true)->orderBy('name')->get();
         return view('catalog', compact('products'));
     }
 
     /**
      * Display the specified product details.
      */
-    public function show($id)
+    public function show(Product $product) 
     {
-        $product = Product::findOrFail($id);
-        // Loyalty points: 1 point per Rp10.000 spent (price is stored as decimal)
-        $points = floor($product->price / 10000);
-        return view('product_detail', compact('product', 'points'));
+    $points = floor($product->price / 10000);
+    
+    return view('product_detail', compact('product', 'points'));
     }
 }

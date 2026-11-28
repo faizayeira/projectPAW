@@ -2,38 +2,48 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ProductController;
 
 // Halaman utama sementara
 Route::get('/', function () {
     return view('welcome');
 })->name('home');
 
-// Katalog Produk
-Route::get('/catalog', [App\Http\Controllers\ProductController::class, 'index'])
-    ->name('catalog');
-
-// Detail Produk
-Route::get('/product/{id}', [App\Http\Controllers\ProductController::class, 'show'])
-    ->where('id', '[0-9]+')
-    ->name('product.detail');
 
 // Register
 Route::get('/register', [AuthController::class, 'showRegister'])
-    ->name('register');
+->name('register');
 
 Route::post('/register', [AuthController::class, 'register'])
-    ->name('register.process');
+->name('register.process');
 
 // Login
 Route::get('/login', [AuthController::class, 'showLogin'])
-    ->name('login');
+->name('login');
 
 Route::post('/login', [AuthController::class, 'login'])
-    ->name('login.process');
+->name('login.process');
 
 // Logout
 Route::post('/logout', [AuthController::class, 'logout'])
     ->name('logout');
+
+// Katalog Produk
+Route::get('/catalog', [App\Http\Controllers\ProductController::class, 'index'])
+    ->name('catalog');
+    
+// Detail Produk
+Route::get('/product/{product}', [ProductController::class, 'show'])
+    ->name('product.detail');
+
+// Tambah ke keranjang
+Route::post('/cart/add/{product}', [CartController::class, 'add'])
+    ->name('cart.add');
+
+// checkout
+Route::get('/checkout/{product}', function ($product) {
+    return "Halaman checkout sedang dalam tahap pengembangan";
+})->name('checkout');
 
 // Halaman khusus admin
 Route::middleware(['role:admin'])->group(function () {

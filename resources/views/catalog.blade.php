@@ -91,6 +91,7 @@
                         @endif
                     </div>
                     <div class="flex flex-col flex-1 justify-between pt-1">
+                        <p class="text-xs text-on-surface-muted font-medium mb-1">{{ $product->category->name }}</p>
                         <h3 class="font-serif text-lg font-bold text-primary group-hover:text-secondary transition-colors">{{ $product->name }}</h3>
                         <p class="font-sans text-base font-semibold text-secondary mt-3">Rp {{ number_format($product->price, 0, ',', '.') }}</p>
                     </div>
