@@ -76,9 +76,13 @@
 
     <main class="w-full max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16 py-16">
         <h2 class="font-serif text-3xl sm:text-4xl text-primary font-bold tracking-tight mb-8">Katalog Produk</h2>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
             @forelse($products as $product)
-                <a class="group bg-surface-card rounded-2xl overflow-hidden border border-outline-soft p-4 flex flex-col transition-all duration-300 hover:shadow-xl hover:border-secondary" href="{{ route('product.detail', $product->id) }}">
+                <a class="relative group bg-surface-card rounded-2xl overflow-hidden border border-outline-soft p-4 flex flex-col transition-all duration-300 hover:shadow-xl hover:border-secondary" href="{{ route('product.detail', $product->id) }}">
+                    {{-- Badge for best seller --}}
+                    @if(isset($product->is_best_seller) && $product->is_best_seller)
+                        <span class="absolute top-2 left-2 bg-primary text-white text-xs font-semibold px-2 py-1 rounded">Best Seller</span>
+                    @endif
                     <div class="aspect-[4/3] rounded-xl overflow-hidden bg-background mb-4">
                         @if($product->image)
                             <img alt="{{ $product->name }}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" src="{{ $product->image }}"/>

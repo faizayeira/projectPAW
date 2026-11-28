@@ -97,7 +97,13 @@
                     </section>
                 @endif
                 <p class="text-sm text-primary">Anda akan mendapatkan <strong>{{ $points }}</strong> poin loyalty (1 poin per Rp10.000 belanja).</p>
-                <a class="inline-flex items-center gap-2 px-6 py-3 bg-primary text-white rounded-lg hover:bg-primary-dark transition-colors" href="{{ route('catalog') }}">← Kembali ke Katalog</a>
+                <div class="flex gap-4 mt-4">
+                    <form action="{{ route('cart.add', $product->id) }}" method="POST" class="inline">
+                        @csrf
+                        <button type="submit" class="px-6 py-3 bg-primary text-white rounded-lg hover:bg-primary-dark transition-colors">Tambah ke Keranjang</button>
+                    </form>
+                    <a href="{{ route('checkout', $product->id) }}" class="px-6 py-3 bg-secondary-light text-primary rounded-lg hover:bg-secondary transition-colors">Beli Sekarang</a>
+                </div>
             </div>
         </div>
     </main>
