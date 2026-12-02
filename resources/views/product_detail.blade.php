@@ -48,9 +48,14 @@
                 </div>
             </a>
             <nav class="hidden md:flex items-center gap-10">
-                <a class="relative py-2 font-serif text-lg font-semibold text-primary transition-colors after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-full after:h-[2px] after:bg-secondary" href="{{ route('home') }}">Home</a>
+                <!-- Menu Home -->
+                <a class="relative py-2 font-{{ request()->routeIs('home') ? 'serif text-lg font-semibold text-primary' : 'sans text-sm font-medium text-on-surface-muted hover:text-primary' }} transition-colors {{ request()->routeIs('home') ? "after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-full after:h-[2px] after:bg-secondary" : '' }}" href="{{ route('home') }}">Home</a>
+                
+                <!-- Menu About Us -->
                 <a class="relative py-2 text-sm font-medium text-on-surface-muted hover:text-primary transition-colors" href="#about">About Us</a>
-                <a class="relative py-2 text-sm font-medium text-on-surface-muted hover:text-primary transition-colors" href="{{ route('catalog') }}">Katalog Produk</a>
+                
+                <!-- Menu Katalog -->
+                <a class="relative py-2 font-{{ request()->routeIs('catalog') || request()->routeIs('product.detail') ? 'serif text-lg font-semibold text-primary' : 'sans text-sm font-medium text-on-surface-muted hover:text-primary' }} transition-colors {{ request()->routeIs('catalog') || request()->routeIs('product.detail') ? "after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-full after:h-[2px] after:bg-secondary" : '' }}" href="{{ route('catalog') }}">Katalog Produk</a>
             </nav>
             <div class="flex items-center gap-4">
                 <a aria-label="Keranjang Belanja" class="relative flex items-center justify-center w-11 h-11 rounded-full bg-surface-card border border-outline-soft text-primary hover:border-secondary transition-all shadow-sm group" href="#">

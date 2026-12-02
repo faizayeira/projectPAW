@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ProductController;
 
@@ -46,10 +47,19 @@ Route::get('/checkout/{product}', function ($product) {
 })->name('checkout');
 
 // Halaman khusus admin
-Route::middleware(['role:admin'])->group(function () {
-    Route::get('/admin/dashboard', function () {
+Route::middleware(['role:admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/dashboard', function () {
         return 'Selamat datang di Dashboard Admin!';
-    })->name('admin.dashboard');
+    })->name('dashboard');
+
+    Route::get('/categories', [AdminCategoryController::class, 'index'])
+        ->name('categories.index');
+    Route::post('/categories', [AdminCategoryController::class, 'store'])
+        ->name('categories.store');
+    Route::put('/categories/{category}', [AdminCategoryController::class, 'update'])
+        ->name('categories.update');
+    Route::delete('/categories/{category}', [AdminCategoryController::class, 'destroy'])
+        ->name('categories.destroy');
 });
 
 // Halaman khusus customer
