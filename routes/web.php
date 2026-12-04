@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\ProductController;
 
 // Halaman utama sementara
@@ -40,10 +41,33 @@ Route::get('/product/{product}', [ProductController::class, 'show'])
 Route::post('/cart/add/{product}', [CartController::class, 'add'])
     ->name('cart.add');
 
-// checkout
-Route::get('/checkout/{product}', function ($product) {
-    return "Halaman checkout sedang dalam tahap pengembangan";
-})->name('checkout');
+// Checkout & Pembayaran QRIS (Modul MRA)
+Route::middleware(['auth'])->group(function () {
+    Route::get('/checkout', [CheckoutController::class, 'index'])
+        ->name('checkout.index');
+
+    Route::post('/checkout/promo-preview', [CheckoutController::class, 'previewPromo'])
+        ->name('checkout.promo-preview');
+
+    Route::post('/checkout', [CheckoutController::class, 'store'])
+        ->name('checkout.store');
+
+    Route::get('/checkout/payment/{order}', [CheckoutController::class, 'payment'])
+        ->name('checkout.payment');
+
+    Route::post('/checkout/payment/{order}/confirm', [CheckoutController::class, 'confirmPayment'])
+        ->name('checkout.payment.confirm');
+
+    Route::get('/checkout/payment/{order}/status', [CheckoutController::class, 'checkStatus'])
+        ->name('checkout.payment.status');
+
+    Route::get('/checkout/confirmation/{order}', [CheckoutController::class, 'confirmation'])
+        ->name('checkout.confirmation');
+
+    Route::get('/checkout/{product}', [CheckoutController::class, 'direct'])
+        ->whereNumber('product')
+        ->name('checkout');
+});
 
 // Halaman khusus admin
 Route::middleware(['role:admin'])->group(function () {
