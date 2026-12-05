@@ -46,7 +46,7 @@
     @endif
 
     <!-- Compact Summary Info Cards -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 mb-6">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-4 mb-6">
         <div class="bg-surface-card rounded-2xl border border-outline-soft p-4 flex items-center gap-3.5 shadow-sm">
             <div class="w-11 h-11 rounded-xl bg-secondary-light flex items-center justify-center text-primary shrink-0">
                 <span class="material-symbols-outlined text-[22px]">category</span>
@@ -74,16 +74,6 @@
             <div class="min-w-0">
                 <p class="text-xs font-medium text-on-surface-muted truncate">Non-aktif</p>
                 <p class="font-serif text-2xl font-bold text-primary leading-tight">{{ $inactiveCategories }}</p>
-            </div>
-        </div>
-
-        <div class="bg-surface-card rounded-2xl border border-outline-soft p-4 flex items-center gap-3.5 shadow-sm">
-            <div class="w-11 h-11 rounded-xl bg-[#F5EDE1] border border-outline-soft flex items-center justify-center text-secondary shrink-0">
-                <span class="material-symbols-outlined text-[22px]">bakery_dining</span>
-            </div>
-            <div class="min-w-0">
-                <p class="text-xs font-medium text-on-surface-muted truncate">Total Produk</p>
-                <p class="font-serif text-2xl font-bold text-primary leading-tight">{{ $totalProducts }}</p>
             </div>
         </div>
     </div>

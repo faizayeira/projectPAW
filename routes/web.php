@@ -62,7 +62,7 @@ Route::middleware(['role:admin'])->prefix('admin')->name('admin.')->group(functi
         ->name('categories.destroy');
 
     Route::get('/products', [AdminProductController::class, 'index'])
-     ->name('products.index');
+        ->name('products.index');
     Route::post('/products', [AdminProductController::class, 'store'])
         ->name('products.store');
     Route::put('/products/{product}', [AdminProductController::class, 'update'])
