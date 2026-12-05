@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -14,6 +13,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\LoyaltyController;
 
 // Halaman utama
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -46,6 +46,12 @@ Route::get('/product/{product}', [ProductController::class, 'show'])
 
 // Fitur yang membutuhkan login
 Route::middleware(['auth'])->group(function () {
+    
+    Route::get('/loyalty-card', [LoyaltyController::class, 'index'])
+    ->name('loyalty.index');
+
+    Route::post('/loyalty-card/redeem/{id}', [LoyaltyController::class, 'redeem'])
+    ->name('loyalty.redeem');
 
     // Profil Pengguna
     Route::get('/profile', [ProfileController::class, 'index'])
