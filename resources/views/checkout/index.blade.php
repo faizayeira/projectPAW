@@ -15,18 +15,19 @@
             theme: {
                 extend: {
                     colors: {
-                        "background": "#FFF8F5",
+                        "background": "#FAF6EF",
                         "surface": "#FAF6EF",
                         "surface-card": "#FFFFFF",
                         "primary": "#493022",
                         "primary-dark": "#311B0F",
-                        "secondary": "#80552F",
-                        "secondary-soft": "#FEF1EA",
-                        "secondary-pill": "#F8ECE5",
-                        "accent-peach": "#FFDCC2",
-                        "on-surface": "#201A17",
-                        "on-surface-muted": "#50443F",
-                        "outline-soft": "#D3C3BC",
+                        "secondary": "#A9784F",
+                        "secondary-light": "#F4EADB",
+                        "secondary-soft": "#FBF7F0",
+                        "secondary-pill": "#F4EADB",
+                        "accent-peach": "#EAD8C3",
+                        "on-surface": "#29231F",
+                        "on-surface-muted": "#6E6259",
+                        "outline-soft": "#EADBCE",
                     },
                     fontFamily: {
                         serif: ["Playfair Display", "serif"],
@@ -37,50 +38,15 @@
         }
     </script>
 </head>
-<body class="bg-background text-on-surface font-sans antialiased selection:bg-accent-peach selection:text-primary-dark">
+<body class="min-h-screen flex flex-col bg-background text-on-surface font-sans antialiased selection:bg-secondary-light selection:text-primary">
 @php
     $cartCount = auth()->user()?->cart?->items()->sum('quantity') ?? 0;
     $totalQuantity = (int) $items->sum('quantity');
 @endphp
 
-<header class="sticky top-0 z-50 bg-[#FFF8F5]/95 backdrop-blur-md border-b border-outline-soft/30 shadow-xs">
-    <div class="max-w-[1320px] mx-auto px-6 sm:px-10 lg:px-12 h-20 flex items-center justify-between">
-        <a class="group flex items-center gap-3" href="{{ route('home') }}">
-            <div class="w-10 h-10 rounded-full bg-primary-dark flex items-center justify-center text-[#FFF8F5] font-serif font-semibold text-xl transition-transform duration-300 group-hover:scale-105">O</div>
-            <div class="flex flex-col">
-                <span class="font-serif font-semibold text-xl text-primary-dark tracking-tight leading-none">OVEnoma</span>
-                <span class="text-[10px] uppercase tracking-[0.2em] text-secondary font-normal mt-1">Artisan Bakehouse</span>
-            </div>
-        </a>
+@include('checkout.partials.customer_header', ['activeNav' => 'checkout', 'cartCount' => $cartCount])
 
-        <nav class="hidden md:flex items-center gap-10">
-            <a class="text-sm font-semibold text-on-surface-muted hover:text-primary-dark transition-colors" href="{{ route('home') }}">Home</a>
-            <a class="text-sm font-semibold text-on-surface-muted hover:text-primary-dark transition-colors" href="{{ route('catalog') }}">Katalog Produk</a>
-            <a class="text-sm font-semibold text-on-surface-muted hover:text-primary-dark transition-colors" href="{{ route('orders.index') }}">Riwayat Pesanan</a>
-        </nav>
-
-        <div class="flex items-center gap-4">
-            <a aria-label="Keranjang Belanja" class="relative flex items-center justify-center w-11 h-11 rounded-full bg-white border border-outline-soft/60 text-primary-dark hover:border-secondary transition-all shadow-xs" href="{{ route('checkout.index') }}">
-                <span class="material-symbols-outlined text-[20px]">shopping_bag</span>
-                <span class="absolute -top-1 -right-1 flex items-center justify-center min-w-[20px] h-5 px-1 rounded-full bg-secondary text-[#FFF8F5] text-[11px] font-bold">
-                    {{ $cartCount }}
-                </span>
-            </a>
-
-            <div class="flex items-center gap-2 pl-1">
-                <span class="text-xs font-semibold text-primary-dark hidden sm:inline-block">Halo, {{ $user->name }}</span>
-                <form action="{{ route('logout') }}" method="POST">
-                    @csrf
-                    <button type="submit" class="px-4 py-2 rounded-full border border-outline-soft/60 bg-white text-xs font-semibold text-primary-dark hover:bg-secondary-pill transition-colors">
-                        Logout
-                    </button>
-                </form>
-            </div>
-        </div>
-    </div>
-</header>
-
-<main class="max-w-[1320px] mx-auto px-6 sm:px-10 lg:px-12 pt-6 pb-16">
+<main class="flex-1 w-full max-w-[1440px] mx-auto px-5 sm:px-10 lg:px-16 pt-8 pb-16">
     <!-- Top Progress & Breadcrumb Ribbon -->
     <div class="flex flex-wrap items-center justify-between gap-4 pb-6">
         <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs font-semibold tracking-wide text-on-surface-muted">
@@ -103,7 +69,7 @@
             </a>
             <span class="w-1 h-1 rounded-full bg-outline-soft"></span>
             <div class="flex items-center gap-2">
-                <span class="w-5 h-5 rounded-full bg-secondary text-[#FFF8F5] text-[10px] font-bold flex items-center justify-center">1</span>
+                <span class="w-5 h-5 rounded-full bg-secondary text-[#FAF6EF] text-[10px] font-bold flex items-center justify-center">1</span>
                 <span class="text-[11px] font-bold uppercase tracking-wider text-secondary">Konfirmasi Pesanan</span>
             </div>
         </div>
@@ -154,7 +120,7 @@
                                 Pesanan Anda akan disiapkan langsung dari Bakehouse Senopati dalam kondisi hangat dan tersegel rapi.
                             </p>
                         </div>
-                        <div class="w-10 h-10 rounded-full bg-[#F2E6DF] flex items-center justify-center text-secondary shrink-0">
+                        <div class="w-10 h-10 rounded-full bg-secondary-light flex items-center justify-center text-secondary shrink-0">
                             <span class="material-symbols-outlined text-[20px]">storefront</span>
                         </div>
                     </div>
@@ -592,5 +558,6 @@
         syncPickupSlotCards();
     })();
 </script>
+@include('checkout.partials.customer_footer')
 </body>
 </html>
