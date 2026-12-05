@@ -239,7 +239,7 @@
                                             @php
                                                 $isSelected = (string) old('pickup_slot_id', $pickupSlots->first()?->id) === (string) $slot->id;
                                             @endphp
-                                            <label class="relative flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition-all {{ $isSelected ? 'border-secondary bg-secondary-soft shadow-xs' : 'border-outline-soft/50 bg-white hover:border-secondary/60' }}">
+                                            <label class="pickup-slot-card relative flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition-all {{ $isSelected ? 'border-secondary bg-secondary-soft shadow-xs' : 'border-outline-soft/50 bg-white hover:border-secondary/60' }}">
                                                 <input type="radio" name="pickup_slot_id" value="{{ $slot->id }}"
                                                        {{ $isSelected ? 'checked' : '' }} required
                                                        class="mt-0.5 text-primary focus:ring-secondary border-outline-soft"/>
@@ -568,6 +568,28 @@
             qtyDec?.addEventListener('click', () => syncDirectQty(parseInt(qtyInput.value, 10) - 1));
             qtyInc?.addEventListener('click', () => syncDirectQty(parseInt(qtyInput.value, 10) + 1));
         @endif
+
+        // Sync active highlight (#FEF1EA background + border) when changing pickup slot
+        const slotRadios = document.querySelectorAll('input[name="pickup_slot_id"]');
+        const activeClasses = ['border-secondary', 'bg-secondary-soft', 'shadow-xs'];
+        const inactiveClasses = ['border-outline-soft/50', 'bg-white', 'hover:border-secondary/60'];
+
+        const syncPickupSlotCards = () => {
+            slotRadios.forEach((radio) => {
+                const card = radio.closest('.pickup-slot-card');
+                if (!card) return;
+                if (radio.checked) {
+                    card.classList.remove(...inactiveClasses);
+                    card.classList.add(...activeClasses);
+                } else {
+                    card.classList.remove(...activeClasses);
+                    card.classList.add(...inactiveClasses);
+                }
+            });
+        };
+
+        slotRadios.forEach((radio) => radio.addEventListener('change', syncPickupSlotCards));
+        syncPickupSlotCards();
     })();
 </script>
 </body>
