@@ -14,18 +14,19 @@
             theme: {
                 extend: {
                     colors: {
-                        "background": "#FFF8F5",
+                        "background": "#FAF6EF",
                         "surface": "#FAF6EF",
                         "surface-card": "#FFFFFF",
                         "primary": "#493022",
                         "primary-dark": "#311B0F",
-                        "secondary": "#80552F",
-                        "secondary-soft": "#FEF1EA",
-                        "secondary-pill": "#F8ECE5",
-                        "accent-peach": "#FFDCC2",
-                        "on-surface": "#201A17",
-                        "on-surface-muted": "#50443F",
-                        "outline-soft": "#D3C3BC",
+                        "secondary": "#A9784F",
+                        "secondary-light": "#F4EADB",
+                        "secondary-soft": "#FBF7F0",
+                        "secondary-pill": "#F4EADB",
+                        "accent-peach": "#EAD8C3",
+                        "on-surface": "#29231F",
+                        "on-surface-muted": "#6E6259",
+                        "outline-soft": "#EADBCE",
                     },
                     fontFamily: {
                         serif: ["Playfair Display", "serif"],
@@ -36,14 +37,14 @@
         }
     </script>
 </head>
-<body class="bg-background text-on-surface font-sans antialiased">
-<header class="sticky top-0 z-50 bg-[#FFF8F5]/95 backdrop-blur-md border-b border-outline-soft/30">
-    <div class="max-w-[1320px] mx-auto px-6 sm:px-10 lg:px-12 h-20 flex items-center justify-between">
+<body class="min-h-screen flex flex-col bg-background text-on-surface font-sans antialiased selection:bg-secondary-light selection:text-primary">
+<header class="sticky top-0 z-50 bg-[#FAF6EF]/95 backdrop-blur-md border-b border-outline-soft">
+    <div class="max-w-[1440px] mx-auto px-5 sm:px-10 lg:px-16 h-20 flex items-center justify-between">
         <a class="group flex items-center gap-3" href="{{ route('home') }}">
-            <div class="w-10 h-10 rounded-full bg-primary-dark flex items-center justify-center text-[#FFF8F5] font-serif font-semibold text-xl">O</div>
+            <div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-[#FAF6EF] font-serif font-bold text-xl tracking-wider transition-transform duration-300 group-hover:scale-105">O</div>
             <div class="flex flex-col">
-                <span class="font-serif font-semibold text-xl text-primary-dark tracking-tight leading-none">OVEnoma</span>
-                <span class="text-[10px] uppercase tracking-[0.2em] text-secondary font-normal mt-1">Artisan Bakehouse</span>
+                <span class="font-serif font-bold text-2xl text-primary tracking-tight leading-none">OVEnoma</span>
+                <span class="text-[10px] uppercase tracking-[0.2em] text-secondary font-semibold mt-0.5">Artisan Bakehouse</span>
             </div>
         </a>
 
@@ -54,7 +55,7 @@
     </div>
 </header>
 
-<main class="max-w-[1320px] mx-auto px-6 sm:px-10 lg:px-12 pt-6 pb-16">
+<main class="flex-1 w-full max-w-[1440px] mx-auto px-5 sm:px-10 lg:px-16 pt-8 pb-16">
     <!-- Breadcrumb -->
     <div class="flex flex-wrap items-center justify-between gap-4 pb-6">
         <nav class="flex items-center gap-2 text-xs font-semibold text-on-surface-muted">
@@ -253,8 +254,8 @@
                                             @endif
                                         @endfor
                                     @endfor
-                                    <circle cx="105" cy="105" r="18" fill="#80552F"/>
-                                    <text x="105" y="111" text-anchor="middle" font-family="Playfair Display, serif" font-size="16" font-weight="bold" fill="#FFF8F5">O</text>
+                                    <circle cx="105" cy="105" r="18" fill="#A9784F"/>
+                                    <text x="105" y="111" text-anchor="middle" font-family="Playfair Display, serif" font-size="16" font-weight="bold" fill="#FAF6EF">O</text>
                                 </svg>
                             </div>
                         </div>
@@ -373,5 +374,6 @@
         </script>
     @endif
 </main>
+@include('checkout.partials.customer_footer')
 </body>
 </html>

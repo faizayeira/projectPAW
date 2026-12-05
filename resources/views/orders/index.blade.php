@@ -14,18 +14,19 @@
             theme: {
                 extend: {
                     colors: {
-                        "background": "#FFF8F5",
+                        "background": "#FAF6EF",
                         "surface": "#FAF6EF",
                         "surface-card": "#FFFFFF",
                         "primary": "#493022",
                         "primary-dark": "#311B0F",
-                        "secondary": "#80552F",
-                        "secondary-soft": "#FEF1EA",
-                        "secondary-pill": "#F8ECE5",
-                        "accent-peach": "#FFDCC2",
-                        "on-surface": "#201A17",
-                        "on-surface-muted": "#50443F",
-                        "outline-soft": "#D3C3BC",
+                        "secondary": "#A9784F",
+                        "secondary-light": "#F4EADB",
+                        "secondary-soft": "#FBF7F0",
+                        "secondary-pill": "#F4EADB",
+                        "accent-peach": "#EAD8C3",
+                        "on-surface": "#29231F",
+                        "on-surface-muted": "#6E6259",
+                        "outline-soft": "#EADBCE",
                     },
                     fontFamily: {
                         serif: ["Playfair Display", "serif"],
@@ -36,7 +37,7 @@
         }
     </script>
 </head>
-<body class="bg-background text-on-surface font-sans antialiased">
+<body class="min-h-screen flex flex-col bg-background text-on-surface font-sans antialiased selection:bg-secondary-light selection:text-primary">
 @php
     $cartCount = auth()->user()?->cart?->items()->sum('quantity') ?? 0;
     $tabs = [
@@ -49,40 +50,9 @@
     ];
 @endphp
 
-<header class="sticky top-0 z-50 bg-[#FFF8F5]/95 backdrop-blur-md border-b border-outline-soft/30">
-    <div class="max-w-[1320px] mx-auto px-6 sm:px-10 lg:px-12 h-20 flex items-center justify-between">
-        <a class="group flex items-center gap-3" href="{{ route('home') }}">
-            <div class="w-10 h-10 rounded-full bg-primary-dark flex items-center justify-center text-[#FFF8F5] font-serif font-semibold text-xl">O</div>
-            <div class="flex flex-col">
-                <span class="font-serif font-semibold text-xl text-primary-dark tracking-tight leading-none">OVEnoma</span>
-                <span class="text-[10px] uppercase tracking-[0.2em] text-secondary font-normal mt-1">Artisan Bakehouse</span>
-            </div>
-        </a>
+@include('checkout.partials.customer_header', ['activeNav' => 'orders', 'cartCount' => $cartCount])
 
-        <nav class="hidden md:flex items-center gap-10">
-            <a class="text-sm font-semibold text-on-surface-muted hover:text-primary-dark transition-colors" href="{{ route('home') }}">Home</a>
-            <a class="text-sm font-semibold text-on-surface-muted hover:text-primary-dark transition-colors" href="{{ route('catalog') }}">Katalog Produk</a>
-            <a class="text-sm font-semibold text-primary-dark border-b-2 border-secondary py-1" href="{{ route('orders.index') }}">Riwayat Pesanan</a>
-            @if (auth()->user()->role === 'admin')
-                <a class="text-sm font-semibold text-secondary hover:text-primary-dark transition-colors" href="{{ route('admin.orders.index') }}">Portal Admin</a>
-            @endif
-        </nav>
-
-        <div class="flex items-center gap-4">
-            <a aria-label="Keranjang Belanja" class="relative flex items-center justify-center w-11 h-11 rounded-full bg-white border border-outline-soft/60 text-primary-dark hover:border-secondary transition-all shadow-xs" href="{{ route('checkout.index') }}">
-                <span class="material-symbols-outlined text-[20px]">shopping_bag</span>
-                <span class="absolute -top-1 -right-1 flex items-center justify-center min-w-[20px] h-5 px-1 rounded-full bg-secondary text-[#FFF8F5] text-[11px] font-bold">{{ $cartCount }}</span>
-            </a>
-            <span class="text-xs font-semibold text-primary-dark hidden sm:inline-block">Halo, {{ auth()->user()->name }}</span>
-            <form action="{{ route('logout') }}" method="POST">
-                @csrf
-                <button type="submit" class="px-4 py-2 rounded-full border border-outline-soft/60 bg-white text-xs font-semibold text-primary-dark hover:bg-secondary-pill transition-colors">Logout</button>
-            </form>
-        </div>
-    </div>
-</header>
-
-<main class="max-w-[1320px] mx-auto px-6 sm:px-10 lg:px-12 pt-6 pb-16 space-y-6">
+<main class="flex-1 w-full max-w-[1440px] mx-auto px-5 sm:px-10 lg:px-16 pt-8 pb-16 space-y-6">
     <!-- Breadcrumb & Header -->
     <nav class="flex items-center gap-2 text-xs font-semibold text-on-surface-muted">
         <a href="{{ route('home') }}" class="hover:text-primary-dark">Home</a>
@@ -91,7 +61,7 @@
     </nav>
 
     <div class="space-y-2 pb-2">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F2E6DF]">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondary-light border border-outline-soft">
             <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
             <span class="text-[11px] font-bold uppercase tracking-wider text-secondary">PESANAN &amp; PENGAMBILAN</span>
         </div>
@@ -142,7 +112,7 @@
 
                     [$badgeLabel, $badgeClass, $dotClass] = match ($order->order_status) {
                         'pending_payment' => ['Menunggu Pembayaran', 'bg-amber-50 text-amber-900 border border-amber-200', 'bg-amber-600'],
-                        'paid' => ['Dibayar • Menunggu Oven', 'bg-[#F2E6DF] text-primary-dark', 'bg-secondary'],
+                        'paid' => ['Dibayar • Menunggu Oven', 'bg-secondary-light text-primary-dark border border-outline-soft', 'bg-secondary'],
                         'processing' => ['Sedang Diproses', 'bg-accent-peach text-[#2E1500]', 'bg-secondary'],
                         'ready_for_pickup' => ['Siap Diambil', 'bg-emerald-50 text-emerald-900 border border-emerald-200', 'bg-emerald-600'],
                         'completed' => ['Selesai', 'bg-secondary-pill text-primary-dark', 'bg-primary-dark'],
@@ -229,5 +199,6 @@
         </div>
     @endif
 </main>
+@include('checkout.partials.customer_footer')
 </body>
 </html>
