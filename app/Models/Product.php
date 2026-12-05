@@ -47,4 +47,17 @@ class Product extends Model
     {
         return $this->hasMany(StockReservation::class);
     }
+
+    /**
+     * Calculate stock currently available after subtracting active non-expired reservations.
+     */
+    public function availableStock(): int
+    {
+        $reserved = (int) $this->stockReservations()
+            ->where('status', 'active')
+            ->where('expires_at', '>', now())
+            ->sum('quantity');
+
+        return max(0, (int) $this->stock - $reserved);
+    }
 }

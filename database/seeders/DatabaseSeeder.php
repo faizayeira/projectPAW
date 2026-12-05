@@ -27,8 +27,10 @@ class DatabaseSeeder extends Seeder
         // ]);
 
         $this->call([
-        CategoryDummySeeder::class,
-        ProductDummySeeder::class,
+            CategoryDummySeeder::class,
+            ProductDummySeeder::class,
+            PickupSlotDummySeeder::class,
+            PromotionDummySeeder::class,
         ]);
 
     }

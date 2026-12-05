@@ -2,8 +2,11 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
+use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\HomeController;
 
@@ -41,10 +44,45 @@ Route::get('/product/{product}', [ProductController::class, 'show'])
 Route::post('/cart/add/{product}', [CartController::class, 'add'])
     ->name('cart.add');
 
-// checkout
-Route::get('/checkout/{product}', function ($product) {
-    return "Halaman checkout sedang dalam tahap pengembangan";
-})->name('checkout');
+// Checkout & Pembayaran QRIS (Modul MRA)
+Route::middleware(['auth'])->group(function () {
+    Route::get('/checkout', [CheckoutController::class, 'index'])
+        ->name('checkout.index');
+
+    Route::post('/checkout/promo-preview', [CheckoutController::class, 'previewPromo'])
+        ->name('checkout.promo-preview');
+
+    Route::post('/checkout', [CheckoutController::class, 'store'])
+        ->name('checkout.store');
+
+    Route::get('/checkout/payment/{order}', [CheckoutController::class, 'payment'])
+        ->name('checkout.payment');
+
+    Route::post('/checkout/payment/{order}/confirm', [CheckoutController::class, 'confirmPayment'])
+        ->name('checkout.payment.confirm');
+
+    Route::get('/checkout/payment/{order}/status', [CheckoutController::class, 'checkStatus'])
+        ->name('checkout.payment.status');
+
+    Route::get('/checkout/confirmation/{order}', [CheckoutController::class, 'confirmation'])
+        ->name('checkout.confirmation');
+
+    Route::get('/checkout/{product}', [CheckoutController::class, 'direct'])
+        ->whereNumber('product')
+        ->name('checkout');
+
+    // Riwayat Pesanan & Detail Pesanan Pelanggan (Modul MRA)
+    Route::get('/orders', [OrderController::class, 'index'])
+        ->name('orders.index');
+
+    Route::get('/orders/{order}', [OrderController::class, 'show'])
+        ->whereNumber('order')
+        ->name('orders.show');
+
+    Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel'])
+        ->whereNumber('order')
+        ->name('orders.cancel');
+});
 
 // Halaman khusus admin
 Route::middleware(['role:admin'])->prefix('admin')->name('admin.')->group(function () {
@@ -69,6 +107,18 @@ Route::middleware(['role:admin'])->prefix('admin')->name('admin.')->group(functi
         ->name('products.update');
     Route::delete('/products/{product}', [AdminProductController::class, 'destroy'])
         ->name('products.destroy');
+
+    // Kelola Pesanan Admin (Modul MRA)
+    Route::get('/orders', [AdminOrderController::class, 'index'])
+        ->name('orders.index');
+
+    Route::get('/orders/{order}', [AdminOrderController::class, 'show'])
+        ->whereNumber('order')
+        ->name('orders.show');
+
+    Route::patch('/orders/{order}/status', [AdminOrderController::class, 'updateStatus'])
+        ->whereNumber('order')
+        ->name('orders.update-status');
 });
 
 
