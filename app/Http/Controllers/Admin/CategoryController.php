@@ -37,10 +37,7 @@ class CategoryController extends Controller
             $status = 'all';
         }
 
-        $categories = $query
-            ->latest('id')
-            ->paginate(10)
-            ->withQueryString();
+        $categories = $query->orderBy('id', 'asc')->paginate(10)->withQueryString();
 
         $totalCategories = Category::count();
         $activeCategories = Category::where('is_active', true)->count();
