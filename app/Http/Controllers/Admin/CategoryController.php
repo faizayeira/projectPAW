@@ -47,7 +47,7 @@ class CategoryController extends Controller
         $inactiveCategories = Category::where('is_active', false)->count();
         $totalProducts = Product::count();
 
-        return view('admin.categories.index', compact(
+        return view('admin.kelola_kategori', compact(
             'categories',
             'search',
             'status',
