@@ -212,6 +212,9 @@
                 if (str_starts_with($imagePath, 'http://') || str_starts_with($imagePath, 'https://') || str_starts_with($imagePath, '/')) {
                     return $imagePath;
                 }
+                if (str_starts_with($imagePath, 'uploads/')) {
+                    return asset($imagePath);
+                }
                 return asset('storage/' . ltrim($imagePath, '/'));
             };
         @endphp

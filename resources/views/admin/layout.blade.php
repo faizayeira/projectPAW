@@ -49,7 +49,7 @@
 
     <!-- Sidebar -->
     <aside id="adminSidebar"
-           class="fixed lg:sticky top-0 left-0 z-40 h-screen w-[264px] shrink-0 bg-sidebar border-r border-outline-soft flex flex-col justify-between transition-all duration-300 ease-in-out -translate-x-full lg:translate-x-0">
+           class="fixed lg:sticky top-0 left-0 z-40 h-screen w-[264px] shrink-0 bg-sidebar border-r border-outline-soft flex flex-col justify-between transition-all duration-300 ease-in-out -translate-x-full lg:translate-x-0 print:hidden">
         <div class="flex flex-col flex-1 min-h-0 overflow-y-auto">
             <!-- Brand + Collapse Button -->
             <div class="px-5 pt-5 pb-4">
@@ -103,16 +103,14 @@
                     <span>Kelola Kategori</span>
                 </a>
 
-                <a href="#"
-                   title="Halaman Manajemen Pesanan belum tersedia"
-                   class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-on-surface-muted hover:bg-secondary-light/70 hover:text-primary transition-colors">
+                <a href="{{ route('admin.orders.index') }}"
+                   class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors {{ request()->routeIs('admin.orders.*') ? 'bg-primary text-white shadow-sm' : 'text-on-surface-muted hover:bg-secondary-light/70 hover:text-primary' }}">
                     <span class="material-symbols-outlined text-[19px]">receipt_long</span>
                     <span>Manajemen Pesanan</span>
                 </a>
 
-                <a href="#"
-                   title="Halaman Manajemen Pelanggan belum tersedia"
-                   class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-on-surface-muted hover:bg-secondary-light/70 hover:text-primary transition-colors">
+                <a href="{{ route('admin.customers.index') }}"
+                   class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors {{ request()->routeIs('admin.customers.*') ? 'bg-primary text-white shadow-sm' : 'text-on-surface-muted hover:bg-secondary-light/70 hover:text-primary' }}">
                     <span class="material-symbols-outlined text-[19px]">group</span>
                     <span>Manajemen Pelanggan</span>
                 </a>
@@ -177,7 +175,7 @@
     <!-- Main Content Column -->
     <div class="flex-1 min-w-0 flex flex-col">
         <!-- Minimal Empty Header (Only shows 3-line toggle when sidebar is collapsed or on mobile) -->
-        <header id="minimalHeader" class="px-4 sm:px-8 lg:px-10 pt-4 pb-1 flex items-center min-h-[44px]">
+        <header id="minimalHeader" class="px-4 sm:px-8 lg:px-10 pt-4 pb-1 flex items-center min-h-[44px] print:hidden">
             <button type="button"
                     id="sidebarExpandBtn"
                     onclick="handleSidebarExpand()"

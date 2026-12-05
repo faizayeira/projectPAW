@@ -152,8 +152,8 @@
                     <div class="flex flex-wrap items-center justify-between gap-4">
                         <div class="flex items-center gap-4">
                             <div class="w-16 h-16 rounded-lg bg-secondary-pill border border-outline-soft/30 overflow-hidden shrink-0 flex items-center justify-center">
-                                @if ($firstItem?->product?->image)
-                                    <img src="{{ $firstItem->product->image }}" alt="{{ $firstItem->product_name }}" class="w-full h-full object-cover"/>
+                                @if ($firstItem?->product?->imageUrl())
+                                    <img src="{{ $firstItem->product->imageUrl() }}" alt="{{ $firstItem->product_name }}" class="w-full h-full object-cover"/>
                                 @else
                                     <span class="material-symbols-outlined text-secondary text-[24px]">bakery_dining</span>
                                 @endif

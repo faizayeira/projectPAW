@@ -294,9 +294,9 @@
 
                             {{-- Foto produk --}}
                             <div>
-                                @if($product->image)
+                                @if($product->imageUrl())
                                     <img
-                                        src="{{ asset('storage/' . $product->image) }}"
+                                        src="{{ $product->imageUrl() }}"
                                         alt="{{ $product->name }}"
                                     >
                                 @else
@@ -444,7 +444,7 @@
                     </span>
                 </div>
 
-                <a href="{{ route('checkout') }}"
+                <a href="{{ route('checkout.index') }}"
                    class="checkout-button">
                     Lanjut ke Checkout →
                 </a>

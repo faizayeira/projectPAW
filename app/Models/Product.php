@@ -60,4 +60,24 @@ class Product extends Model
 
         return max(0, (int) $this->stock - $reserved);
     }
+
+    /**
+     * Resolve displayable URL for the product image (external URL, public/uploads, or storage).
+     */
+    public function imageUrl(): ?string
+    {
+        if (! $this->image) {
+            return null;
+        }
+
+        if (str_starts_with($this->image, 'http://') || str_starts_with($this->image, 'https://') || str_starts_with($this->image, '/')) {
+            return $this->image;
+        }
+
+        if (str_starts_with($this->image, 'uploads/')) {
+            return asset($this->image);
+        }
+
+        return asset('storage/' . ltrim($this->image, '/'));
+    }
 }

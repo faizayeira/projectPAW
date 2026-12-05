@@ -74,7 +74,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
             <div class="aspect-[4/3] rounded-xl overflow-hidden bg-background">
                 @if($product->image)
-                    <img alt="{{ $product->name }}" class="w-full h-full object-cover" src="{{ $product->image }}"/>
+                    <img alt="{{ $product->name }}" class="w-full h-full object-cover" src="{{ str_starts_with($product->image, 'http') ? $product->image : asset($product->image)}}"/>
                 @else
                     <div class="w-full h-full bg-outline-soft flex items-center justify-center text-on-surface-muted">No Image</div>
                 @endif
@@ -96,15 +96,16 @@
                     </section>
                 @endif
                 <div class="flex gap-4 mt-4">
-                    <form action="{{ route('cart.add', $product->id) }}" method="POST">
+                    <form action="{{ \Illuminate\Support\Facades\Route::has('cart.add') ? route('cart.add', $product->id) : '#' }}" method="POST">
                         @csrf
-                        <button type="submit"
+                        <button type="{{ \Illuminate\Support\Facades\Route::has('cart.add') ? 'submit' : 'button' }}"
+                            @if (! \Illuminate\Support\Facades\Route::has('cart.add')) onclick="alert('Fitur keranjang belum tersedia saat ini.')" @endif
                             class="px-6 py-3 bg-primary text-white rounded-lg hover:bg-primary-dark transition-colors">
                             Tambah ke Keranjang
                         </button>
                     </form>
 
-                    <a href="{{ route('checkout') }}"
+                    <a href="{{ route('checkout', $product) }}"
                         class="px-6 py-3 bg-secondary-light text-primary rounded-lg hover:bg-secondary transition-colors">
                         Beli Sekarang
                     </a>

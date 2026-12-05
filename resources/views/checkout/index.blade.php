@@ -271,8 +271,8 @@
                             <div class="flex items-center justify-between gap-3">
                                 <div class="flex items-center gap-3 min-w-0">
                                     <div class="w-12 h-12 rounded-lg bg-secondary-pill overflow-hidden shrink-0 flex items-center justify-center">
-                                        @if ($product->image)
-                                            <img src="{{ $product->image }}" alt="{{ $product->name }}" class="w-full h-full object-cover"/>
+                                        @if ($product->imageUrl())
+                                            <img src="{{ $product->imageUrl() }}" alt="{{ $product->name }}" class="w-full h-full object-cover"/>
                                         @else
                                             <span class="material-symbols-outlined text-secondary text-[20px]">cookie</span>
                                         @endif

@@ -230,8 +230,8 @@
                         <div class="py-4 first:pt-0 last:pb-0 flex items-center justify-between gap-4">
                             <div class="flex items-start gap-4">
                                 <div class="w-20 h-20 rounded-lg bg-secondary-pill border border-outline-soft/30 overflow-hidden shrink-0 flex items-center justify-center">
-                                    @if ($item->product?->image)
-                                        <img src="{{ $item->product->image }}" alt="{{ $item->product_name }}" class="w-full h-full object-cover"/>
+                                    @if ($item->product?->imageUrl())
+                                        <img src="{{ $item->product->imageUrl() }}" alt="{{ $item->product_name }}" class="w-full h-full object-cover"/>
                                     @else
                                         <span class="material-symbols-outlined text-secondary text-[28px]">bakery_dining</span>
                                     @endif
