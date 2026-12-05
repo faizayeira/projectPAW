@@ -5,6 +5,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\AdminDashboardController;
+use App\Http\Controllers\CustomerController;
 
 // Halaman utama sementara
 Route::get('/', function () {
@@ -60,6 +61,9 @@ Route::get('/checkout/{product}', function ($product) {
 Route::middleware(['role:admin'])->group(function () {
     Route::get('/admin/dashboard', [AdminDashboardController::class, 'index'])
         ->name('admin.dashboard');
+    
+    Route::get('/admin/customers', [CustomerController::class, 'index'])
+    ->name('admin.customers.index');
 });
 
 // Halaman khusus customer

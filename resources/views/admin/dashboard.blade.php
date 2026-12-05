@@ -271,7 +271,7 @@
             <a href="#">▣ &nbsp; Manajemen Produk</a>
             <a href="#">▤ &nbsp; Manajemen Kategori</a>
             <a href="#">▧ &nbsp; Manajemen Pesanan</a>
-            <a href="#">♙ &nbsp; Manajemen Pelanggan</a>
+            <a href="{{ route('admin.customers.index') }}">♙ &nbsp; Manajemen Pelanggan</a>
         </nav>
 
         <div class="menu-label">LAINNYA</div>
