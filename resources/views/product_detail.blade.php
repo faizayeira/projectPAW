@@ -48,14 +48,13 @@
                 </div>
             </a>
             <nav class="hidden md:flex items-center gap-10">
-                <a class="relative py-2 font-serif text-lg font-semibold text-primary transition-colors after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-full after:h-[2px] after:bg-secondary" href="{{ route('home') }}">Home</a>
-                <a class="relative py-2 text-sm font-medium text-on-surface-muted hover:text-primary transition-colors" href="#about">About Us</a>
-                <a class="relative py-2 text-sm font-medium text-on-surface-muted hover:text-primary transition-colors" href="{{ route('catalog') }}">Katalog Produk</a>
+                <a class="relative py-2 text-sm font-medium text-on-surface-muted hover:text-primary transition-colors" href="{{ route('home') }}">Home</a>
+                <a class="relative py-2 font-serif text-lg font-semibold text-primary transition-colors after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-full after:h-[2px] after:bg-secondary" href="{{ route('catalog') }}">Katalog Produk</a>
             </nav>
             <div class="flex items-center gap-4">
                 <a aria-label="Keranjang Belanja" class="relative flex items-center justify-center w-11 h-11 rounded-full bg-surface-card border border-outline-soft text-primary hover:border-secondary transition-all shadow-sm group" href="#">
                     <span class="material-symbols-outlined text-[22px] group-hover:text-secondary transition-colors">shopping_bag</span>
-                    <span class="absolute -top-1 -right-1 flex items-center justify-center min-w-[20px] h-5 px-1 rounded-full bg-secondary text-white text-[11px] font-bold">3</span>
+                    <span class="absolute -top-1 -right-1 flex items-center justify-center min-w-[20px] h-5 px-1 rounded-full {{ ($cartCount ?? 0) > 0 ? 'bg-secondary text-white' : 'bg-outline-soft text-primary' }} text-[11px] font-bold">{{ $cartCount ?? 0 }}</span>
                 </a>
                 @auth
                     <span class="text-xs font-semibold text-primary hidden sm:inline-block">Halo, {{ auth()->user()->name }}</span>
@@ -127,7 +126,6 @@
                     <h4 class="font-serif text-base font-bold text-primary">Menu Navigasi</h4>
                     <ul class="space-y-2 text-sm text-on-surface-muted">
                         <li><a class="hover:text-primary transition-colors" href="{{ route('home') }}">Home</a></li>
-                        <li><a class="hover:text-primary transition-colors" href="#about">About Us</a></li>
                         <li><a class="hover:text-primary transition-colors" href="{{ route('catalog') }}">Katalog Produk</a></li>
                     </ul>
                 </div>
