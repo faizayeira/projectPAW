@@ -1,3 +1,4 @@
+
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -6,6 +7,7 @@ use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\HomeController;
@@ -16,48 +18,56 @@ use App\Http\Controllers\ProfileController;
 // Halaman utama
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
-
 // Register
 Route::get('/register', [AuthController::class, 'showRegister'])
-->name('register');
+    ->name('register');
 
 Route::post('/register', [AuthController::class, 'register'])
-->name('register.process');
+    ->name('register.process');
 
 // Login
 Route::get('/login', [AuthController::class, 'showLogin'])
-->name('login');
+    ->name('login');
 
 Route::post('/login', [AuthController::class, 'login'])
-->name('login.process');
+    ->name('login.process');
 
 // Logout
 Route::post('/logout', [AuthController::class, 'logout'])
     ->name('logout');
 
-// Profil Pengguna
-Route::middleware('auth')->group(function () {
+// Katalog Produk
+Route::get('/catalog', [ProductController::class, 'index'])
+    ->name('catalog');
+
+// Detail Produk
+Route::get('/product/{product}', [ProductController::class, 'show'])
+    ->name('product.detail');
+
+// Fitur yang membutuhkan login
+Route::middleware(['auth'])->group(function () {
+
+    // Profil Pengguna
     Route::get('/profile', [ProfileController::class, 'index'])
         ->name('profile.index');
 
     Route::put('/profile', [ProfileController::class, 'update'])
         ->name('profile.update');
-});
 
-// Katalog Produk
-Route::get('/catalog', [App\Http\Controllers\ProductController::class, 'index'])
-    ->name('catalog');
-    
-// Detail Produk
-Route::get('/product/{product}', [ProductController::class, 'show'])
-    ->name('product.detail');
+    // Keranjang Belanja
+    Route::get('/cart', [CartController::class, 'index'])
+        ->name('cart.index');
 
-// Tambah ke keranjang
-//Route::post('/cart/add/{product}', [CartController::class, 'add'])
-//    ->name('cart.add');
+    Route::post('/cart/add/{product}', [CartController::class, 'add'])
+        ->name('cart.add');
 
-// Checkout & Pembayaran QRIS (Modul MRA)
-Route::middleware(['auth'])->group(function () {
+    Route::patch('/cart/update/{id}', [CartController::class, 'update'])
+        ->name('cart.update');
+
+    Route::delete('/cart/remove/{id}', [CartController::class, 'destroy'])
+        ->name('cart.destroy');
+
+    // Checkout & Pembayaran QRIS
     Route::get('/checkout', [CheckoutController::class, 'index'])
         ->name('checkout.index');
 
@@ -79,11 +89,12 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/checkout/confirmation/{order}', [CheckoutController::class, 'confirmation'])
         ->name('checkout.confirmation');
 
+    // Beli Sekarang dari Detail Produk
     Route::get('/checkout/{product}', [CheckoutController::class, 'direct'])
         ->whereNumber('product')
         ->name('checkout');
 
-    // Riwayat Pesanan & Detail Pesanan Pelanggan (Modul MRA)
+    // Riwayat Pesanan & Detail Pesanan Customer
     Route::get('/orders', [OrderController::class, 'index'])
         ->name('orders.index');
 
@@ -98,31 +109,40 @@ Route::middleware(['auth'])->group(function () {
 
 // Halaman khusus admin
 Route::middleware(['role:admin'])->prefix('admin')->name('admin.')->group(function () {
+
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])
         ->name('dashboard');
 
     Route::get('/customers', [CustomerController::class, 'index'])
         ->name('customers.index');
 
+    // Kelola Kategori
     Route::get('/categories', [AdminCategoryController::class, 'index'])
         ->name('categories.index');
+
     Route::post('/categories', [AdminCategoryController::class, 'store'])
         ->name('categories.store');
+
     Route::put('/categories/{category}', [AdminCategoryController::class, 'update'])
         ->name('categories.update');
+
     Route::delete('/categories/{category}', [AdminCategoryController::class, 'destroy'])
         ->name('categories.destroy');
 
+    // Kelola Produk
     Route::get('/products', [AdminProductController::class, 'index'])
         ->name('products.index');
+
     Route::post('/products', [AdminProductController::class, 'store'])
         ->name('products.store');
+
     Route::put('/products/{product}', [AdminProductController::class, 'update'])
         ->name('products.update');
+
     Route::delete('/products/{product}', [AdminProductController::class, 'destroy'])
         ->name('products.destroy');
 
-    // Kelola Pesanan Admin (Modul MRA)
+    // Kelola Pesanan Admin
     Route::get('/orders', [AdminOrderController::class, 'index'])
         ->name('orders.index');
 
@@ -135,11 +155,11 @@ Route::middleware(['role:admin'])->prefix('admin')->name('admin.')->group(functi
         ->name('orders.update-status');
 });
 
-
-
 // Halaman khusus customer
 Route::middleware(['role:customer'])->group(function () {
+
     Route::get('/customer/dashboard', function () {
         return 'Selamat datang di Dashboard Customer!';
     })->name('customer.dashboard');
+
 });
