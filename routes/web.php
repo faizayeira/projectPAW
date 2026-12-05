@@ -3,11 +3,10 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\HomeController;
 
-// Halaman utama sementara
-Route::get('/', function () {
-    return view('welcome');
-})->name('home');
+// Halaman utama
+Route::get('/', [HomeController::class, 'index'])->name('home');
 
 // Katalog Produk
 Route::get('/catalog', [App\Http\Controllers\ProductController::class, 'index'])
