@@ -69,7 +69,6 @@
             <div class="min-w-0">
                 <p class="text-xs font-medium text-on-surface-muted truncate">Total Produk</p>
                 <p class="font-serif text-2xl font-bold text-primary leading-tight">{{ $totalProducts }}</p>
-                <p class="text-[11px] text-on-surface-muted truncate">Terdaftar di sistem</p>
             </div>
         </div>
 
@@ -80,7 +79,6 @@
             <div class="min-w-0">
                 <p class="text-xs font-medium text-on-surface-muted truncate">Produk Aktif</p>
                 <p class="font-serif text-2xl font-bold text-primary leading-tight">{{ $activeProducts }}</p>
-                <p class="text-[11px] text-emerald-700 truncate">Tampil di katalog</p>
             </div>
         </div>
 
@@ -102,7 +100,6 @@
             <div class="min-w-0">
                 <p class="text-xs font-medium text-on-surface-muted truncate">Total Stok</p>
                 <p class="font-serif text-2xl font-bold text-primary leading-tight">{{ number_format($totalStock, 0, ',', '.') }}</p>
-                <p class="text-[11px] text-on-surface-muted truncate">Unit siap jual</p>
             </div>
         </div>
     </div>
@@ -280,7 +277,7 @@
                                     <div class="w-12 h-12 mx-auto rounded-2xl bg-secondary-light flex items-center justify-center text-secondary">
                                         <span class="material-symbols-outlined text-[26px]">bakery_dining</span>
                                     </div>
-                                    <p class="font-serif text-lg font-bold text-primary">Belum ada produk ditemukan</p>
+                                    <p class="font-serif text-lg font-bold text-primary">Produk tidak ditemukan</p>
                                     <p class="text-xs text-on-surface-muted">
                                         @if ($search !== '' || $selectedCategory !== 'all' || $status !== 'all')
                                             Tidak ada produk yang sesuai dengan pencarian atau filter saat ini.
@@ -288,7 +285,7 @@
                                             Tambahkan produk pastry pertama untuk mulai ditampilkan di katalog toko.
                                         @endif
                                     </p>
-                                    @if ($search !== '' || $selectedCategory !== 'all' || $status !== 'all')
+                                    <!-- @if ($search !== '' || $selectedCategory !== 'all' || $status !== 'all')
                                         <a href="{{ route('admin.products.index') }}"
                                            class="inline-flex items-center gap-1.5 mt-2 px-4 py-2 rounded-xl bg-secondary-light text-primary text-xs font-semibold hover:bg-outline-soft transition-colors">
                                             Tampilkan Semua
@@ -300,7 +297,7 @@
                                             <span class="material-symbols-outlined text-[16px]">add</span>
                                             Tambah Produk
                                         </button>
-                                    @endif
+                                    @endif -->
                                 </div>
                             </td>
                         </tr>
