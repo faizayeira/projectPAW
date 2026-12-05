@@ -61,8 +61,8 @@
 
         <nav class="hidden md:flex items-center gap-10">
             <a class="text-sm font-semibold text-on-surface-muted hover:text-primary-dark" href="{{ route('home') }}">Home</a>
-            <a class="text-sm font-semibold text-on-surface-muted hover:text-primary-dark" href="{{ route('home') }}#about">About Us</a>
             <a class="text-sm font-semibold text-on-surface-muted hover:text-primary-dark" href="{{ route('catalog') }}">Katalog Produk</a>
+            <a class="text-sm font-semibold text-on-surface-muted hover:text-primary-dark" href="{{ route('orders.index') }}">Riwayat Pesanan</a>
         </nav>
 
         <div class="flex items-center gap-4">
@@ -207,12 +207,21 @@
 
         <!-- 4. Action Buttons -->
         <div class="space-y-3 pt-2 print:hidden">
+            <a href="{{ route('orders.show', $order) }}"
+               class="w-full py-3.5 px-6 rounded-full bg-primary hover:bg-primary-dark text-white text-sm font-semibold shadow-xs transition-colors flex items-center justify-center gap-2">
+                <span class="material-symbols-outlined text-[18px]">receipt_long</span>
+                <span>Lihat Detail Pesanan</span>
+            </a>
             <button type="button" onclick="window.print()"
-                    class="w-full py-3.5 px-6 rounded-full bg-primary hover:bg-primary-dark text-white text-sm font-semibold shadow-xs transition-colors flex items-center justify-center gap-2">
+                    class="w-full py-3 px-6 rounded-full bg-secondary-pill hover:bg-accent-peach text-primary-dark text-sm font-semibold transition-colors flex items-center justify-center gap-2">
                 <span class="material-symbols-outlined text-[18px]">print</span>
                 <span>Cetak / Simpan Struk Pesanan</span>
             </button>
-            <div class="text-center">
+            <div class="flex items-center justify-center gap-5 pt-1">
+                <a href="{{ route('orders.index') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-secondary hover:text-primary-dark py-1">
+                    <span>Riwayat Pesanan</span>
+                </a>
+                <span class="w-1 h-1 rounded-full bg-outline-soft"></span>
                 <a href="{{ route('catalog') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-secondary hover:text-primary-dark py-1">
                     <span class="material-symbols-outlined text-[15px]">arrow_back</span>
                     <span>Kembali ke Katalog Produk</span>

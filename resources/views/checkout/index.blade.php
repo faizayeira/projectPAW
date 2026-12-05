@@ -55,8 +55,8 @@
 
         <nav class="hidden md:flex items-center gap-10">
             <a class="text-sm font-semibold text-on-surface-muted hover:text-primary-dark transition-colors" href="{{ route('home') }}">Home</a>
-            <a class="text-sm font-semibold text-on-surface-muted hover:text-primary-dark transition-colors" href="{{ route('home') }}#about">About Us</a>
             <a class="text-sm font-semibold text-on-surface-muted hover:text-primary-dark transition-colors" href="{{ route('catalog') }}">Katalog Produk</a>
+            <a class="text-sm font-semibold text-on-surface-muted hover:text-primary-dark transition-colors" href="{{ route('orders.index') }}">Riwayat Pesanan</a>
         </nav>
 
         <div class="flex items-center gap-4">

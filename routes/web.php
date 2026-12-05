@@ -1,8 +1,10 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductController;
 
 // Halaman utama sementara
@@ -67,6 +69,18 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/checkout/{product}', [CheckoutController::class, 'direct'])
         ->whereNumber('product')
         ->name('checkout');
+
+    // Riwayat Pesanan & Detail Pesanan Pelanggan (Modul MRA)
+    Route::get('/orders', [OrderController::class, 'index'])
+        ->name('orders.index');
+
+    Route::get('/orders/{order}', [OrderController::class, 'show'])
+        ->whereNumber('order')
+        ->name('orders.show');
+
+    Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel'])
+        ->whereNumber('order')
+        ->name('orders.cancel');
 });
 
 // Halaman khusus admin
@@ -74,6 +88,18 @@ Route::middleware(['role:admin'])->group(function () {
     Route::get('/admin/dashboard', function () {
         return 'Selamat datang di Dashboard Admin!';
     })->name('admin.dashboard');
+
+    // Kelola Pesanan Admin (Modul MRA)
+    Route::get('/admin/orders', [AdminOrderController::class, 'index'])
+        ->name('admin.orders.index');
+
+    Route::get('/admin/orders/{order}', [AdminOrderController::class, 'show'])
+        ->whereNumber('order')
+        ->name('admin.orders.show');
+
+    Route::patch('/admin/orders/{order}/status', [AdminOrderController::class, 'updateStatus'])
+        ->whereNumber('order')
+        ->name('admin.orders.update-status');
 });
 
 // Halaman khusus customer
