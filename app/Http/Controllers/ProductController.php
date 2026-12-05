@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CartItem;
 use App\Models\Product;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Schema;
 
 class ProductController extends Controller
 {
@@ -57,15 +60,15 @@ class ProductController extends Controller
         // 7. Ambil data kategori buat dropdown filter
         $categories = \App\Models\Category::where('is_active', true)->orderBy('name')->get();
 
-        // 8. Dummy Cart Count (biar error ilang)
-        $cartCount = 0; 
+        // 8. Hitung jumlah item keranjang user yang sedang login
+        $cartCount = $this->resolveCartCount();
 
         return view('catalog', compact(
-            'products', 
-            'categories', 
-            'search', 
-            'selectedCategory', 
-            'sort', 
+            'products',
+            'categories',
+            'search',
+            'selectedCategory',
+            'sort',
             'cartCount'
         ));
     }
@@ -76,6 +79,19 @@ class ProductController extends Controller
     public function show(Product $product)
     {
         $points = floor($product->price / 10000);
-        return view('product_detail', compact('product', 'points'));
+        $cartCount = $this->resolveCartCount();
+
+        return view('product_detail', compact('product', 'points', 'cartCount'));
+    }
+
+    private function resolveCartCount(): int
+    {
+        if (! Auth::check() || ! Schema::hasTable('carts') || ! Schema::hasTable('cart_items')) {
+            return 0;
+        }
+
+        return (int) CartItem::whereHas('cart', function ($query) {
+            $query->where('user_id', Auth::id());
+        })->sum('quantity');
     }
 }

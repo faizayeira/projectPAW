@@ -130,7 +130,7 @@
                     };
                 @endphp
 
-                <article class="bg-white rounded-xl border {{ $order->order_status === 'pending_payment' ? 'border-secondary/40' : 'border-outline-soft/30' }} shadow-xs p-6 space-y-4">
+                <article class="bg-white rounded-2xl border {{ $order->order_status === 'pending_payment' ? 'border-secondary/50' : 'border-outline-soft' }} shadow-sm hover:shadow-md hover:-translate-y-0.5 hover:border-secondary/60 transition-all duration-200 p-6 space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-outline-soft/20">
                         <div class="flex flex-wrap items-center gap-2 text-xs text-on-surface-muted">
                             <span class="font-bold text-sm text-primary-dark">#{{ $order->order_number }}</span>

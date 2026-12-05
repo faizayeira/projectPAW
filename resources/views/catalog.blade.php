@@ -91,14 +91,7 @@
 
                 <div class="hidden sm:flex items-center gap-2 pl-1">
                     @auth
-                        <span class="text-xs font-semibold text-primary hidden lg:inline-block">Halo, {{ auth()->user()->name }}</span>
-                        @if (auth()->user()->role === 'admin')
-                            <a href="{{ route('admin.categories.index') }}" class="px-3.5 py-2 rounded-full bg-secondary-light text-xs font-semibold text-primary hover:bg-outline-soft transition-colors">Admin Panel</a>
-                        @endif
-                        <form action="{{ route('logout') }}" method="POST">
-                            @csrf
-                            <button type="submit" class="px-4 py-2 rounded-full border border-outline-soft bg-surface-card text-xs font-semibold text-primary hover:bg-secondary-light/40 transition-colors">Logout</button>
-                        </form>
+                        @include('checkout.partials.account_button')
                     @else
                         <a href="{{ route('login') }}" class="px-4 py-2 rounded-full border border-outline-soft bg-surface-card text-xs font-semibold text-primary hover:bg-secondary-light/40 transition-colors">Masuk</a>
                         <a href="{{ route('register') }}" class="px-4 py-2 rounded-full bg-primary text-white text-xs font-semibold hover:bg-primary-dark transition-colors">Daftar</a>
@@ -115,14 +108,13 @@
             </div>
             <div class="pt-3 border-t border-outline-soft flex flex-wrap items-center gap-2">
                 @auth
-                    <span class="w-full text-xs font-semibold text-primary mb-1">Halo, {{ auth()->user()->name }}</span>
+                    <a href="{{ route('profile.index') }}" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-outline-soft bg-surface-card text-xs font-semibold text-primary">
+                        <span class="w-6 h-6 rounded-full bg-primary text-[#FAF6EF] font-serif font-bold text-xs flex items-center justify-center">{{ mb_strtoupper(mb_substr(trim(auth()->user()->name ?? 'O'), 0, 1)) }}</span>
+                        <span>{{ auth()->user()->name }}</span>
+                    </a>
                     @if (auth()->user()->role === 'admin')
-                        <a href="{{ route('admin.categories.index') }}" class="flex-1 text-center px-4 py-2.5 rounded-xl bg-secondary-light text-xs font-semibold text-primary">Admin Panel</a>
+                        <a href="{{ route('admin.dashboard') }}" class="flex-1 text-center px-4 py-2.5 rounded-xl bg-secondary-light text-xs font-semibold text-primary">Admin Panel</a>
                     @endif
-                    <form action="{{ route('logout') }}" method="POST" class="flex-1">
-                        @csrf
-                        <button type="submit" class="w-full px-4 py-2.5 rounded-xl border border-outline-soft bg-surface-card text-xs font-semibold text-primary">Logout</button>
-                    </form>
                 @else
                     <a href="{{ route('login') }}" class="flex-1 text-center px-4 py-2.5 rounded-xl border border-outline-soft bg-surface-card text-xs font-semibold text-primary">Masuk</a>
                     <a href="{{ route('register') }}" class="flex-1 text-center px-4 py-2.5 rounded-xl bg-primary text-white text-xs font-semibold">Daftar</a>
@@ -374,13 +366,12 @@
         function handleCartClick(count, isAuthenticated) {
             if (!isAuthenticated) {
                 showToast('Silakan masuk terlebih dahulu untuk melihat keranjang belanja.');
+                setTimeout(() => {
+                    window.location.href = @json(route('login'));
+                }, 700);
                 return;
             }
-            if (count === 0) {
-                showToast('Keranjang belanjamu masih kosong. Yuk pilih pastry favorit!');
-                return;
-            }
-            showToast(`Kamu memiliki ${count} item di keranjang belanja.`);
+            window.location.href = @json(route('cart.index'));
         }
     </script>
 </body>

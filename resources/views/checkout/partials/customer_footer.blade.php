@@ -18,6 +18,7 @@
                     <li><a class="hover:text-primary transition-colors" href="{{ route('home') }}">Home</a></li>
                     <li><a class="hover:text-primary transition-colors" href="{{ route('catalog') }}">Katalog Produk</a></li>
                     <li><a class="hover:text-primary transition-colors" href="{{ route('orders.index') }}">Riwayat Pesanan</a></li>
+                    <li><a class="hover:text-primary transition-colors" href="{{ route('loyalty.index') }}">Loyalty Card</a></li>
                     <li><a class="hover:text-primary transition-colors" href="{{ route('profile.index') }}">Profil</a></li>
                 </ul>
             </div>

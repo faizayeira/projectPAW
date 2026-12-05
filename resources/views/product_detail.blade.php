@@ -36,9 +36,9 @@
         }
     </script>
 </head>
-<body class="bg-background text-on-surface font-sans antialiased selection:bg-secondary-light selection:text-primary">
+<body class="min-h-screen flex flex-col bg-background text-on-surface font-sans antialiased selection:bg-secondary-light selection:text-primary">
     <!-- Navbar (same as welcome) -->
-    <header class="sticky top-0 z-50 bg-[#FAF6EF]/95 backdrop-blur-md border-b border-outline-soft">
+    <header id="productDetailNavbar" class="sticky top-0 z-50 bg-[#FAF6EF]/95 backdrop-blur-md border-b border-outline-soft transition-shadow duration-300">
         <div class="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16 h-20 flex items-center justify-between">
             <a class="group flex items-center gap-3" href="{{ route('home') }}">
                 <div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-[#FAF6EF] font-serif font-bold text-xl tracking-wider transition-transform duration-300 group-hover:scale-105">O</div>
@@ -51,17 +51,13 @@
                 <a class="relative py-2 text-sm font-medium text-on-surface-muted hover:text-primary transition-colors" href="{{ route('home') }}">Home</a>
                 <a class="relative py-2 font-serif text-lg font-semibold text-primary transition-colors after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-full after:h-[2px] after:bg-secondary" href="{{ route('catalog') }}">Katalog Produk</a>
             </nav>
-            <div class="flex items-center gap-4">
-                <a aria-label="Keranjang Belanja" class="relative flex items-center justify-center w-11 h-11 rounded-full bg-surface-card border border-outline-soft text-primary hover:border-secondary transition-all shadow-sm group" href="{{ route('cart.index') }}">
+            <div class="flex items-center gap-3">
+                <a aria-label="Keranjang Belanja ({{ $cartCount ?? 0 }} item)" class="relative flex items-center justify-center w-11 h-11 rounded-full bg-surface-card border border-outline-soft text-primary hover:border-secondary transition-all shadow-sm group" href="{{ auth()->check() ? route('cart.index') : route('login') }}">
                     <span class="material-symbols-outlined text-[22px] group-hover:text-secondary transition-colors">shopping_bag</span>
                     <span class="absolute -top-1 -right-1 flex items-center justify-center min-w-[20px] h-5 px-1 rounded-full {{ ($cartCount ?? 0) > 0 ? 'bg-secondary text-white' : 'bg-outline-soft text-primary' }} text-[11px] font-bold">{{ $cartCount ?? 0 }}</span>
                 </a>
                 @auth
-                    <span class="text-xs font-semibold text-primary hidden sm:inline-block">Halo, {{ auth()->user()->name }}</span>
-                    <form action="{{ route('logout') }}" method="POST">
-                        @csrf
-                        <button type="submit" class="px-4 py-2 rounded-full border border-outline-soft bg-surface-card text-xs font-semibold text-primary hover:bg-secondary-light/40 transition-colors">Logout</button>
-                    </form>
+                    @include('checkout.partials.account_button')
                 @else
                     <a href="{{ route('login') }}" class="px-4 py-2 rounded-full border border-outline-soft bg-surface-card text-xs font-semibold text-primary hover:bg-secondary-light/40 transition-colors">Masuk</a>
                     <a href="{{ route('register') }}" class="px-4 py-2 rounded-full bg-primary text-white text-xs font-semibold hover:bg-primary-dark transition-colors">Daftar</a>
@@ -70,11 +66,11 @@
         </div>
     </header>
 
-    <main class="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16 py-16">
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            <div class="aspect-[4/3] rounded-xl overflow-hidden bg-background">
+    <main class="flex-1 w-full max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16 py-12 sm:py-16">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-start">
+            <div class="group aspect-[4/3] rounded-2xl overflow-hidden bg-surface-card border border-outline-soft shadow-sm">
                 @if($product->image)
-                    <img alt="{{ $product->name }}" class="w-full h-full object-cover" src="{{ str_starts_with($product->image, 'http') ? $product->image : asset($product->image)}}"/>
+                    <img alt="{{ $product->name }}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" src="{{ str_starts_with($product->image, 'http') ? $product->image : asset($product->image)}}"/>
                 @else
                     <div class="w-full h-full bg-outline-soft flex items-center justify-center text-on-surface-muted">No Image</div>
                 @endif
@@ -148,5 +144,15 @@
             </div>
         </div>
     </footer>
+    <script>
+        (function () {
+            const navbar = document.getElementById('productDetailNavbar');
+            if (navbar) {
+                const syncShadow = () => navbar.classList.toggle('shadow-md', window.scrollY > 16);
+                window.addEventListener('scroll', syncShadow, { passive: true });
+                syncShadow();
+            }
+        })();
+    </script>
 </body>
 </html>

@@ -5,7 +5,35 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Loyalty Card - OVENOMA</title>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        "background": "#FAF6EF",
+                        "surface": "#FAF6EF",
+                        "surface-card": "#FFFFFF",
+                        "primary": "#493022",
+                        "primary-dark": "#311B0F",
+                        "secondary": "#A9784F",
+                        "secondary-light": "#F4EADB",
+                        "on-surface": "#29231F",
+                        "on-surface-muted": "#6E6259",
+                        "outline-soft": "#EADBCE",
+                    },
+                    fontFamily: {
+                        serif: ["Playfair Display", "serif"],
+                        sans: ["Plus Jakarta Sans", "sans-serif"],
+                    }
+                }
+            }
+        }
+    </script>
     <style>
         * { box-sizing: border-box; }
         body {
@@ -15,20 +43,8 @@
             font-family: 'Plus Jakarta Sans', sans-serif;
             font-size: 13px;
         }
-        a { color: inherit; text-decoration: none; }
-        header {
-            background: #fff;
-            border-bottom: 1px solid #eadbce;
-            padding: 15px 5%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .brand { font-family: 'Playfair Display', serif; font-size: 21px; font-weight: 700; }
-        .brand small { display: block; font: 9px 'Plus Jakarta Sans'; letter-spacing: 3px; }
-        nav { display: flex; gap: 25px; font-size: 12px; }
-        nav a:hover, .active { color: #986b48; }
-        .container { max-width: 1200px; margin: 25px auto 60px; padding: 0 20px; }
+        a { text-decoration: none; }
+        .loyalty-container { max-width: 1200px; width: 100%; margin: 25px auto 60px; padding: 0 20px; }
         .breadcrumb { color: #927b69; font-size: 11px; margin-bottom: 18px; }
         .profile-banner {
             background: #fff;
@@ -50,12 +66,49 @@
         }
         .sidebar { padding: 14px; }
         .side-link {
-            display: block;
-            padding: 12px;
-            border-radius: 8px;
-            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 14px;
+            border-radius: 10px;
+            margin-bottom: 6px;
+            font-weight: 500;
+            color: #51463E;
+            border: 1px solid transparent;
+            transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
         }
-        .side-link.active { background: #f5e8dc; color: #704b32; font-weight: 700; }
+        .side-link:not(.active):hover {
+            background: #FAF2E6;
+            color: #311B0F;
+            border-color: #EADBCE;
+            transform: translateX(4px);
+        }
+        .side-link.active {
+            background: #f5e8dc;
+            color: #311B0F;
+            font-weight: 700;
+        }
+        .side-logout {
+            width: 100%;
+            background: transparent;
+            color: #A52D2D;
+            text-align: left;
+            font-size: 13px;
+            font-weight: 500;
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 1px solid transparent;
+            border-top-color: #eee4dc;
+            margin-top: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .side-logout:hover {
+            background: #FDF2F2;
+            color: #841E1E;
+            border-color: #F3C5C5;
+            transform: translateX(4px);
+        }
         .main-card { padding: 22px; }
         h2, h3 { font-family: 'Playfair Display', serif; margin: 0; }
         h2 { font-size: 22px; }
@@ -96,6 +149,12 @@
             border: 1px solid #eadbce;
             border-radius: 10px;
             overflow: hidden;
+            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+        }
+        .reward:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 24px rgba(49, 27, 15, 0.08);
+            border-color: #A9784F;
         }
         .reward img { width: 100%; height: 125px; object-fit: cover; display: block; }
         .reward-placeholder {
@@ -106,7 +165,7 @@
         .reward-body p { color: #88796e; font-size: 10px; min-height: 28px; }
         .reward-bottom { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
         .points-cost { font-weight: 700; color: #815b3c; }
-        button {
+        .main-card button:not(.side-logout) {
             border: 0;
             border-radius: 20px;
             background: #795438;
@@ -115,8 +174,8 @@
             cursor: pointer;
             font: 600 10px 'Plus Jakarta Sans';
         }
-        button:hover { background: #513721; }
-        button:disabled { background: #c8b9ac; cursor: not-allowed; }
+        .main-card button:not(.side-logout):hover { background: #513721; }
+        .main-card button:not(.side-logout):disabled { background: #c8b9ac; cursor: not-allowed; }
         .history { width: 100%; border-collapse: collapse; font-size: 11px; }
         .history th, .history td { text-align: left; padding: 12px 8px; border-bottom: 1px solid #eadfd5; }
         .history th { color: #8a7564; font-weight: 600; }
@@ -124,10 +183,7 @@
         .negative { color: #bd6656; font-weight: 700; }
         .alert { padding: 12px; border-radius: 8px; margin-bottom: 15px; background: #edf7ed; color: #34734a; }
         .error { background: #fff0ed; color: #a4493e; }
-        footer { background: #fff1e7; padding: 30px 6%; color: #776454; font-size: 11px; margin-top: 60px; }
         @media(max-width: 750px) {
-            header { flex-direction: column; gap: 15px; }
-            nav { flex-wrap: wrap; justify-content: center; gap: 13px; }
             .layout { grid-template-columns: 1fr; }
             .top-grid, .steps, .reward-grid { grid-template-columns: 1fr; }
             .profile-banner { align-items: flex-start; gap: 10px; flex-direction: column; }
@@ -135,22 +191,11 @@
         }
     </style>
 </head>
-<body>
+<body class="min-h-screen flex flex-col bg-background text-on-surface font-sans antialiased">
 
-<header>
-    <a href="{{ url('/') }}">
-        <div class="brand">OVENoma <small>ARTISAN BAKEHOUSE</small></div>
-    </a>
-    <nav>
-        <a href="{{ url('/') }}">Home</a>
-        <a href="{{ url('/#about') }}">About Us</a>
-        <a href="{{ url('/catalog') }}">Katalog Produk</a>
-        <a href="{{ url('/orders') }}">Riwayat Pesanan</a>
-        <a href="{{ route('profile.index') }}">Akun Saya</a>
-    </nav>
-</header>
+@include('checkout.partials.customer_header', ['activeNav' => 'loyalty'])
 
-<div class="container">
+<div class="loyalty-container flex-1">
     <div class="breadcrumb">⌂ Beranda / Profil Pelanggan / Loyalty Card</div>
 
     <div class="profile-banner">
@@ -166,9 +211,13 @@
 
     <div class="layout">
         <aside class="sidebar">
-            <a class="side-link" href="{{ route('profile.index') }}">♙ &nbsp; 1. Profil</a>
-            <a class="side-link" href="{{ url('/orders') }}">▤ &nbsp; 2. Pesanan Saya</a>
-            <a class="side-link active" href="{{ route('loyalty.index') }}">☆ &nbsp; 3. Loyalty Card</a>
+            <a class="side-link" href="{{ route('profile.index') }}">♙ &nbsp; Profil</a>
+            <a class="side-link" href="{{ route('orders.index') }}">▤ &nbsp; Pesanan Saya</a>
+            <a class="side-link active" href="{{ route('loyalty.index') }}">☆ &nbsp; Loyalty Card</a>
+            <form action="{{ route('logout') }}" method="POST" style="margin: 0;">
+                @csrf
+                <button type="submit" class="side-link side-logout">↪ &nbsp; Logout</button>
+            </form>
         </aside>
 
         <main class="main-card">
@@ -284,11 +333,7 @@
     </div>
 </div>
 
-<footer>
-    <strong style="font-family:'Playfair Display';font-size:18px;color:#513721">◉ OVENoma</strong>
-    <p>Toko bakery dan pastry artisan yang menyajikan roti dan kue berkualitas.</p>
-    <p>© 2026 OVENoma Artisan Bakery & Pastry. Hak Cipta Dilindungi.</p>
-</footer>
+@include('checkout.partials.customer_footer')
 
 </body>
 </html>

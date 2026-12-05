@@ -6,7 +6,35 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Profil Pelanggan - OVEnoma</title>
 
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        "background": "#FAF6EF",
+                        "surface": "#FAF6EF",
+                        "surface-card": "#FFFFFF",
+                        "primary": "#493022",
+                        "primary-dark": "#311B0F",
+                        "secondary": "#A9784F",
+                        "secondary-light": "#F4EADB",
+                        "on-surface": "#29231F",
+                        "on-surface-muted": "#6E6259",
+                        "outline-soft": "#EADBCE",
+                    },
+                    fontFamily: {
+                        serif: ["Playfair Display", "serif"],
+                        sans: ["Plus Jakarta Sans", "sans-serif"],
+                    }
+                }
+            }
+        }
+    </script>
 
     <style>
         * { box-sizing: border-box; }
@@ -18,52 +46,11 @@
             font-family: 'Plus Jakarta Sans', sans-serif;
         }
 
-        a { text-decoration: none; color: inherit; }
+        a { text-decoration: none; }
 
-        .navbar {
-            min-height: 90px;
-            background: #fff;
-            border-bottom: 1px solid #EADBCE;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 15px 5%;
-            gap: 25px;
-        }
-
-        .logo {
-            font-family: 'Playfair Display', serif;
-            font-size: 25px;
-            font-weight: 700;
-            color: #311B0F;
-        }
-
-        .logo small {
-            display: block;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 10px;
-            letter-spacing: 3px;
-            font-weight: 500;
-            color: #8B725F;
-        }
-
-        .nav-links {
-            display: flex;
-            gap: 30px;
-            font-size: 14px;
-            font-weight: 600;
-            color: #51463E;
-        }
-
-        .account {
-            border: 1px solid #EADBCE;
-            padding: 12px 18px;
-            border-radius: 30px;
-            font-size: 13px;
-        }
-
-        .container {
+        .profile-container {
             max-width: 1250px;
+            width: 100%;
             margin: 30px auto 50px;
             padding: 0 25px;
         }
@@ -160,18 +147,60 @@
         }
 
         .side-item {
-            display: block;
-            padding: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 13px 15px;
             border-radius: 12px;
-            margin-bottom: 5px;
+            margin-bottom: 6px;
             font-size: 14px;
+            font-weight: 500;
             color: #51463E;
+            border: 1px solid transparent;
+            transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+        }
+
+        .side-item:not(.active):hover {
+            background: #FAF2E6;
+            color: #311B0F;
+            border-color: #EADBCE;
+            transform: translateX(4px);
         }
 
         .side-item.active {
             background: #F4EADB;
             color: #311B0F;
             font-weight: 700;
+        }
+
+        .side-logout {
+            width: 100%;
+            border: 1px solid transparent;
+            border-top-color: #EADBCE;
+            background: transparent;
+            text-align: left;
+            font-family: inherit;
+            cursor: pointer;
+            color: #A52D2D;
+            margin-top: 10px;
+            padding-top: 14px;
+            border-radius: 12px;
+        }
+
+        .side-logout:hover {
+            background: #FDF2F2;
+            color: #841E1E;
+            border-color: #F3C5C5;
+            transform: translateX(4px);
+        }
+
+        @keyframes fadeUpProfile {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .profile-banner, .sidebar, .profile-card {
+            animation: fadeUpProfile 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
         .card-heading {
@@ -268,6 +297,9 @@
         .password-section h3 {
             font-family: 'Playfair Display', serif;
             color: #311B0F;
+            font-size: 17px;
+            font-weight: 700;
+            margin: 0 0 12px;
         }
 
         .form-actions {
@@ -310,89 +342,28 @@
             font-size: 12px;
         }
 
-        footer {
-            background: #F8F0E8;
-            border-top: 1px solid #EADBCE;
-            padding: 40px 5% 20px;
-        }
-
-        .footer-grid {
-            max-width: 1250px;
-            margin: auto;
-            display: grid;
-            grid-template-columns: 1.5fr 1fr 1fr;
-            gap: 50px;
-        }
-
-        footer h3 {
-            font-family: 'Playfair Display', serif;
-            color: #311B0F;
-            font-size: 20px;
-        }
-
-        footer p, footer a {
-            font-size: 13px;
-            line-height: 1.9;
-            color: #6E6259;
-        }
-
-        .copyright {
-            max-width: 1250px;
-            margin: 25px auto 0;
-            padding-top: 18px;
-            border-top: 1px solid #EADBCE;
-            display: flex;
-            justify-content: space-between;
-            gap: 15px;
-            font-size: 11px;
-            color: #6E6259;
-        }
-
         @media (max-width: 800px) {
-            .navbar { flex-wrap: wrap; }
-            .nav-links {
-                order: 3;
-                width: 100%;
-                overflow-x: auto;
-                gap: 20px;
-            }
             .content { grid-template-columns: 1fr; gap: 20px; }
-            .footer-grid { grid-template-columns: 1fr; gap: 15px; }
             .profile-banner { align-items: flex-start; flex-direction: column; }
         }
 
         @media (max-width: 550px) {
-            .container { padding: 0 15px; }
+            .profile-container { padding: 0 15px; }
             .user-info { align-items: flex-start; }
             .avatar { width: 65px; height: 65px; font-size: 25px; }
             .user-info h1 { font-size: 20px; }
             .fields { grid-template-columns: 1fr; }
             .field.full { grid-column: auto; }
             .card-heading { align-items: flex-start; flex-wrap: wrap; }
-            .copyright { flex-direction: column; }
         }
     </style>
 </head>
 
-<body>
+<body class="min-h-screen flex flex-col bg-background text-on-surface font-sans antialiased">
 
-<header class="navbar">
-    <a href="{{ route('home') }}" class="logo">
-        OVENoma
-        <small>ARTISAN BAKEHOUSE</small>
-    </a>
+@include('checkout.partials.customer_header', ['activeNav' => 'profile'])
 
-    <nav class="nav-links">
-        <a href="{{ route('home') }}">Home</a>
-        <a href="{{ route('home') }}#about">About Us</a>
-        <a href="{{ route('catalog') }}">Katalog Produk</a>
-        <span>Riwayat Pesanan</span>
-    </nav>
-
-    <a href="{{ route('profile.index') }}" class="account">♙ Akun Saya⌄</a>
-</header>
-
-<main class="container">
+<main class="profile-container flex-1">
 
     <div class="breadcrumb">
         <a href="{{ route('home') }}">⌂ Beranda</a> › Profil Pelanggan
@@ -422,10 +393,14 @@
 
         <aside class="sidebar">
             <a href="{{ route('profile.index') }}" class="side-item active">
-                ♙ &nbsp; 1. Profil
+                ♙ &nbsp; Profil
             </a>
-            <div class="side-item">▤ &nbsp; 2. Pesanan Saya</div>
-            <div class="side-item">☆ &nbsp; 3. Loyalty Card</div>
+            <a href="{{ route('orders.index') }}" class="side-item">▤ &nbsp; Pesanan Saya</a>
+            <a href="{{ route('loyalty.index') }}" class="side-item">☆ &nbsp; Loyalty Card</a>
+            <form action="{{ route('logout') }}" method="POST" style="margin: 0;">
+                @csrf
+                <button type="submit" class="side-item side-logout">↪ &nbsp; Logout</button>
+            </form>
         </aside>
 
         <section class="profile-card">
@@ -506,36 +481,7 @@
     </section>
 </main>
 
-<footer>
-    <div class="footer-grid">
-        <div>
-            <h3>◉ OVENoma</h3>
-            <p>Toko bakery & patisserie artisan yang menyajikan roti sourdough fermentasi alami, pastry bermentega Prancis, dan kue klasik berkualitas tinggi.</p>
-            <p><b>Bakehouse Malang:</b> Jl. Janalin Aja Dulu, No. 1, Lowokwaru, Kota Malang</p>
-            <p><b>Jam Operasional:</b> Setiap Hari, 07:00 – 20:00 WIB</p>
-        </div>
-
-        <div>
-            <h3>Menu Navigasi</h3>
-            <p><a href="{{ route('home') }}">Home</a></p>
-            <p><a href="{{ route('home') }}#about">About Us</a></p>
-            <p><a href="{{ route('catalog') }}">Katalog Produk</a></p>
-            <p>Riwayat Pesanan</p>
-            <p>Detail Pesanan</p>
-        </div>
-
-        <div>
-            <h3>Layanan Pelanggan</h3>
-            <p>Menerima pesanan pre-order, catering acara, dan pengiriman kurir instan seluruh wilayah Jakarta & Tangerang Selatan.</p>
-            <p><b>WhatsApp: +62 812-3456-7890</b></p>
-        </div>
-    </div>
-
-    <div class="copyright">
-        <span>© 2025 OVENoma Artisan Bakery & Pastry. Hak Cipta Dilindungi.</span>
-        <span>Dipanggang dengan cinta, fermentasi alami & mentega Prancis murni.</span>
-    </div>
-</footer>
+@include('checkout.partials.customer_footer')
 
 <script>
     function enableEdit() {

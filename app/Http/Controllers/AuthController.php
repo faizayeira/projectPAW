@@ -61,8 +61,8 @@ class AuthController extends Controller
             $request->session()->regenerate();
 
             $redirectRoute = $request->user()->role === 'admin'
-            ? 'admin.dashboard'
-            : 'customer.dashboard';
+                ? 'admin.dashboard'
+                : 'home';
 
             return redirect()->intended(route($redirectRoute));
         }
