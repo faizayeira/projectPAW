@@ -91,9 +91,8 @@
                     <span>Dashboard</span>
                 </a>
 
-                <a href="#"
-                   title="Halaman Manajemen Produk belum tersedia"
-                   class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-on-surface-muted hover:bg-secondary-light/70 hover:text-primary transition-colors">
+                <a href="{{ route('admin.products.index') }}"
+                   class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors {{ request()->routeIs('admin.products.*') ? 'bg-primary text-white shadow-sm' : 'text-on-surface-muted hover:bg-secondary-light/70 hover:text-primary' }}">
                     <span class="material-symbols-outlined text-[19px]">bakery_dining</span>
                     <span>Manajemen Produk</span>
                 </a>

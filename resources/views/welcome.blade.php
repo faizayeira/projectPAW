@@ -275,6 +275,15 @@
         </div>
     </section>
 
+    <!-- Thin Section Divider -->
+    <div class="max-w-[1440px] mx-auto px-5 sm:px-10 lg:px-16" aria-hidden="true">
+        <div class="flex items-center gap-4">
+            <span class="h-px flex-1 bg-gradient-to-r from-transparent via-outline-soft to-outline-soft"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-secondary/45"></span>
+            <span class="h-px flex-1 bg-gradient-to-l from-transparent via-outline-soft to-outline-soft"></span>
+        </div>
+    </div>
+
     @php
         $resolveProductImage = function (?string $imagePath): ?string {
             if (! $imagePath) {
@@ -282,6 +291,9 @@
             }
             if (str_starts_with($imagePath, 'http://') || str_starts_with($imagePath, 'https://') || str_starts_with($imagePath, '/')) {
                 return $imagePath;
+            }
+            if (str_starts_with($imagePath, 'uploads/')) {
+                return asset($imagePath);
             }
             return asset('storage/' . ltrim($imagePath, '/'));
         };
@@ -345,6 +357,7 @@
     <section id="produk-terlaris" class="max-w-[1440px] mx-auto px-5 sm:px-10 lg:px-16 py-12 sm:py-16">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-10 reveal-item">
             <div class="space-y-2">
+                <span class="text-xs uppercase font-semibold tracking-wider text-secondary">Produk Unggulan</span>
                 <h2 class="font-serif text-3xl sm:text-4xl text-primary font-bold tracking-tight">Produk Terlaris</h2>
                 <p class="text-sm sm:text-base text-on-surface-muted">Koleksi roti dan viennoiserie favorit pelanggan kami setiap subuh.</p>
             </div>
@@ -435,8 +448,22 @@
         </div>
     </section>
 
+    <!-- Thin Section Divider -->
+    <div class="max-w-[1440px] mx-auto px-5 sm:px-10 lg:px-16" aria-hidden="true">
+        <div class="flex items-center gap-4">
+            <span class="h-px flex-1 bg-gradient-to-r from-transparent via-outline-soft to-outline-soft"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-secondary/45"></span>
+            <span class="h-px flex-1 bg-gradient-to-l from-transparent via-outline-soft to-outline-soft"></span>
+        </div>
+    </div>
+
     <!-- ==================== 4. SECTION LOYALTY CARD BANNER (SIMPLE) ==================== -->
-    <section id="loyalty" class="max-w-[1440px] mx-auto px-5 sm:px-10 lg:px-16 py-6 sm:py-10 reveal-item">
+    <section id="loyalty" class="max-w-[1440px] mx-auto px-5 sm:px-10 lg:px-16 py-12 sm:py-14 reveal-item">
+        <div class="space-y-2 mb-7">
+            <span class="text-xs uppercase font-semibold tracking-wider text-secondary">Program Member</span>
+            <h2 class="font-serif text-3xl sm:text-4xl text-primary font-bold tracking-tight">Loyalty Card OVEnoma</h2>
+            <p class="text-sm sm:text-base text-on-surface-muted">Kumpulkan poin dari setiap transaksi dan tukarkan menjadi voucher belanja menarik.</p>
+        </div>
         <div class="relative rounded-3xl bg-primary text-[#FAF6EF] p-7 sm:p-10 lg:p-12 overflow-hidden shadow-xl border border-primary-dark">
             <div class="absolute -right-24 -top-24 w-72 h-72 rounded-full bg-secondary/20 blur-2xl pointer-events-none"></div>
             <div class="absolute -left-20 -bottom-24 w-64 h-64 rounded-full bg-[#FAF6EF]/5 blur-2xl pointer-events-none"></div>
@@ -520,10 +547,20 @@
         </div>
     </section>
 
+    <!-- Thin Section Divider -->
+    <div class="max-w-[1440px] mx-auto px-5 sm:px-10 lg:px-16" aria-hidden="true">
+        <div class="flex items-center gap-4">
+            <span class="h-px flex-1 bg-gradient-to-r from-transparent via-outline-soft to-outline-soft"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-secondary/45"></span>
+            <span class="h-px flex-1 bg-gradient-to-l from-transparent via-outline-soft to-outline-soft"></span>
+        </div>
+    </div>
+
     <!-- ==================== 5. SECTION PRODUK TERBARU ==================== -->
     <section id="produk-terbaru" class="max-w-[1440px] mx-auto px-5 sm:px-10 lg:px-16 py-12 sm:py-16">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-10 reveal-item">
             <div class="space-y-2">
+                <span class="text-xs uppercase font-semibold tracking-wider text-secondary">Baru Dari Oven</span>
                 <h2 class="font-serif text-3xl sm:text-4xl text-primary font-bold tracking-tight">Produk Terbaru</h2>
                 <p class="text-sm sm:text-base text-on-surface-muted">Kreasi terbaru baker kami dari oven musim ini.</p>
             </div>
@@ -612,6 +649,15 @@
         </div>
     </section>
 
+    <!-- Thin Section Divider -->
+    <div class="max-w-[1440px] mx-auto px-5 sm:px-10 lg:px-16" aria-hidden="true">
+        <div class="flex items-center gap-4">
+            <span class="h-px flex-1 bg-gradient-to-r from-transparent via-outline-soft to-outline-soft"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-secondary/45"></span>
+            <span class="h-px flex-1 bg-gradient-to-l from-transparent via-outline-soft to-outline-soft"></span>
+        </div>
+    </div>
+
     <!-- ==================== 6. SECTION PROMO (INTERACTIVE + DB CONNECTED) ==================== -->
     @php
         $promoItems = $promotions->isNotEmpty()
@@ -637,7 +683,12 @@
             ]];
     @endphp
 
-    <section id="promo" class="max-w-[1440px] mx-auto px-5 sm:px-10 lg:px-16 py-10 sm:py-12 reveal-item">
+    <section id="promo" class="max-w-[1440px] mx-auto px-5 sm:px-10 lg:px-16 py-12 sm:py-14 reveal-item">
+        <div class="space-y-2 mb-7">
+            <span class="text-xs uppercase font-semibold tracking-wider text-secondary">Penawaran Terbatas</span>
+            <h2 class="font-serif text-3xl sm:text-4xl text-primary font-bold tracking-tight">Promo Spesial</h2>
+            <p class="text-sm sm:text-base text-on-surface-muted">Gunakan kode promo pilihan untuk menikmati potongan harga produk artisan kami.</p>
+        </div>
         <div class="relative rounded-3xl bg-secondary text-white p-7 sm:p-12 lg:p-14 overflow-hidden shadow-lg">
             <div id="promoSlidesContainer" class="relative z-10">
                 @foreach ($promoItems as $idx => $promo)
@@ -712,6 +763,15 @@
             @endif
         </div>
     </section>
+
+    <!-- Thin Section Divider -->
+    <div class="max-w-[1440px] mx-auto px-5 sm:px-10 lg:px-16" aria-hidden="true">
+        <div class="flex items-center gap-4">
+            <span class="h-px flex-1 bg-gradient-to-r from-transparent via-outline-soft to-outline-soft"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-secondary/45"></span>
+            <span class="h-px flex-1 bg-gradient-to-l from-transparent via-outline-soft to-outline-soft"></span>
+        </div>
+    </div>
 
     <!-- ==================== 7. SECTION ABOUT US ==================== -->
     <section class="max-w-[1440px] mx-auto px-5 sm:px-10 lg:px-16 py-14 lg:py-24" id="about">

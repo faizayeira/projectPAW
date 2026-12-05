@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
-use App\Models\Product;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -45,7 +44,6 @@ class CategoryController extends Controller
         $totalCategories = Category::count();
         $activeCategories = Category::where('is_active', true)->count();
         $inactiveCategories = Category::where('is_active', false)->count();
-        $totalProducts = Product::count();
 
         return view('admin.kelola_kategori', compact(
             'categories',
@@ -54,7 +52,6 @@ class CategoryController extends Controller
             'totalCategories',
             'activeCategories',
             'inactiveCategories',
-            'totalProducts',
         ));
     }
 
