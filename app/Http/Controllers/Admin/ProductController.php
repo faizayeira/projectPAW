@@ -48,7 +48,7 @@ class ProductController extends Controller
         }
 
         $products = $query
-            ->latest('id')
+            ->orderBy('id', 'asc')
             ->paginate(10)
             ->withQueryString();
 
