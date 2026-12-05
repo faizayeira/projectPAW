@@ -52,7 +52,7 @@
                 <a class="relative py-2 font-serif text-lg font-semibold text-primary transition-colors after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-full after:h-[2px] after:bg-secondary" href="{{ route('catalog') }}">Katalog Produk</a>
             </nav>
             <div class="flex items-center gap-4">
-                <a aria-label="Keranjang Belanja" class="relative flex items-center justify-center w-11 h-11 rounded-full bg-surface-card border border-outline-soft text-primary hover:border-secondary transition-all shadow-sm group" href="#">
+                <a aria-label="Keranjang Belanja" class="relative flex items-center justify-center w-11 h-11 rounded-full bg-surface-card border border-outline-soft text-primary hover:border-secondary transition-all shadow-sm group" href="{{ route('cart.index') }}">
                     <span class="material-symbols-outlined text-[22px] group-hover:text-secondary transition-colors">shopping_bag</span>
                     <span class="absolute -top-1 -right-1 flex items-center justify-center min-w-[20px] h-5 px-1 rounded-full {{ ($cartCount ?? 0) > 0 ? 'bg-secondary text-white' : 'bg-outline-soft text-primary' }} text-[11px] font-bold">{{ $cartCount ?? 0 }}</span>
                 </a>
@@ -96,10 +96,18 @@
                     </section>
                 @endif
                 <div class="flex gap-4 mt-4">
-                    <button type="button" class="px-6 py-3 bg-primary text-white rounded-lg hover:bg-primary-dark transition-colors">
-                        Tambah ke Keranjang
-                    </button>
-                    <a href="{{ route('checkout', $product->id) }}" class="px-6 py-3 bg-secondary-light text-primary rounded-lg hover:bg-secondary transition-colors">Beli Sekarang</a>
+                    <form action="{{ route('cart.add', $product->id) }}" method="POST">
+                        @csrf
+                        <button type="submit"
+                            class="px-6 py-3 bg-primary text-white rounded-lg hover:bg-primary-dark transition-colors">
+                            Tambah ke Keranjang
+                        </button>
+                    </form>
+
+                    <a href="{{ route('checkout') }}"
+                        class="px-6 py-3 bg-secondary-light text-primary rounded-lg hover:bg-secondary transition-colors">
+                        Beli Sekarang
+                    </a>
                 </div>
             </div>
         </div>
