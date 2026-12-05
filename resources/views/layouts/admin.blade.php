@@ -54,7 +54,7 @@
             <!-- Brand + Collapse Button -->
             <div class="px-5 pt-5 pb-4">
                 <div class="flex items-center justify-between gap-2">
-                    <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 group min-w-0">
+                    <a href="{{ route('home') }}" class="flex items-center gap-3 group min-w-0" title="Ke Beranda Website">
                         <div class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-[#FAF6EF] font-serif font-bold text-xl shrink-0 shadow-sm group-hover:scale-105 transition-transform">
                             O
                         </div>
@@ -142,16 +142,7 @@
         </div>
 
         <!-- Bottom Sidebar Actions -->
-        <div class="p-3 border-t border-outline-soft space-y-2.5 bg-sidebar">
-            <a href="{{ route('home') }}"
-               class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-surface-card/80 border border-outline-soft text-xs font-semibold text-primary hover:bg-secondary-light/70 transition-colors">
-                <span class="flex items-center gap-2">
-                    <span class="material-symbols-outlined text-[17px] text-secondary">storefront</span>
-                    <span>Lihat Website Toko</span>
-                </span>
-                <span class="material-symbols-outlined text-[16px] text-on-surface-muted">north_east</span>
-            </a>
-
+        <div class="p-3 border-t border-outline-soft bg-sidebar">
             @php
                 $adminUser = auth()->user();
                 $adminName = $adminUser?->name ?? 'Admin';

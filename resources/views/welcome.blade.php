@@ -245,16 +245,11 @@
                     Setiap pagi dimulai dari fermentasi alami 48 jam, tepung gandum murni tanpa zat tambahan, dan mentega Prancis AOP. Dibuat hangat dan segar setiap hari untuk menyajikan kelezatan artisan sejati ke meja Anda.
                 </p>
 
-                <div class="pt-2 flex flex-wrap items-center gap-3.5">
+                <div class="pt-2">
                     <a class="inline-flex items-center justify-center gap-3 px-7 py-4 rounded-xl bg-primary hover:bg-primary-dark text-white font-medium text-base tracking-wide transition-all shadow-md hover:shadow-lg transform hover:-translate-y-0.5"
                        href="{{ route('catalog') }}">
                         <span>Jelajahi Produk</span>
                         <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
-                    </a>
-                    <a class="inline-flex items-center justify-center gap-2 px-6 py-4 rounded-xl border border-outline-soft bg-surface-card hover:bg-secondary-light/60 text-primary font-medium text-sm sm:text-base transition-all"
-                       href="#loyalty">
-                        <span class="material-symbols-outlined text-[20px] text-secondary">loyalty</span>
-                        <span>Info Loyalty Card</span>
                     </a>
                 </div>
             </div>
