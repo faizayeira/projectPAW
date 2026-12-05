@@ -22,4 +22,9 @@ class LoyaltyAccount extends Model
     {
         return $this->hasMany(LoyaltyTransaction::class);
     }
+
+    public function redemptions(): HasMany
+    {
+        return $this->hasMany(RewardRedemption::class);
+    }
 }
