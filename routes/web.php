@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ProfileController;
 
 // Halaman utama sementara
 Route::get('/', function () {
@@ -28,6 +29,15 @@ Route::post('/login', [AuthController::class, 'login'])
 Route::post('/logout', [AuthController::class, 'logout'])
     ->name('logout');
 
+// Profil Pengguna
+Route::middleware('auth')->group(function () {
+    Route::get('/profile', [ProfileController::class, 'index'])
+        ->name('profile.index');
+
+    Route::put('/profile', [ProfileController::class, 'update'])
+        ->name('profile.update');
+});
+
 // Katalog Produk
 Route::get('/catalog', [App\Http\Controllers\ProductController::class, 'index'])
     ->name('catalog');
@@ -37,8 +47,8 @@ Route::get('/product/{product}', [ProductController::class, 'show'])
     ->name('product.detail');
 
 // Tambah ke keranjang
-Route::post('/cart/add/{product}', [CartController::class, 'add'])
-    ->name('cart.add');
+//Route::post('/cart/add/{product}', [CartController::class, 'add'])
+//    ->name('cart.add');
 
 // checkout
 Route::get('/checkout/{product}', function ($product) {
