@@ -189,7 +189,7 @@
             <span>Dashboard</span>
         </a>
 
-        <a href="#" class="{{ $active === 'produk' ? 'active' : '' }}">
+        <a href="{{ route('admin.products.index') }}" class="{{ $active === 'produk' ? 'active' : '' }}">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                 <path d="M3 8h18l-2 12H5L3 8Z"/>
                 <path d="M7 8V6a5 5 0 0 1 10 0v2"/>
@@ -197,14 +197,14 @@
             <span>Manajemen Produk</span>
         </a>
 
-        <a href="#" class="{{ $active === 'kategori' ? 'active' : '' }}">
+        <a href="{{ route('admin.categories.index') }}" class="{{ $active === 'kategori' ? 'active' : '' }}">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                 <path d="M4 4h7v7H4zM14 4h6v7h-6zM4 14h7v6H4zM14 14h6v6h-6z"/>
             </svg>
             <span>Manajemen Kategori</span>
         </a>
 
-        <a href="#" class="{{ $active === 'pesanan' ? 'active' : '' }}">
+        <a href="{{ route('admin.orders.index') }}" class="{{ $active === 'pesanan' ? 'active' : '' }}">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                 <path d="M6 3h12v18H6z"/>
                 <path d="M9 8h6M9 12h6M9 16h4"/>

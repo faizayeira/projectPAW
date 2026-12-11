@@ -1,350 +1,146 @@
+@extends('admin.layout')
 
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kelola Pelanggan | OVENOMA</title>
+@section('title', 'Manajemen Pelanggan')
 
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+@section('content')
+    <!-- Page Title -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+        <div>
+            <p class="text-[11px] uppercase tracking-wider font-semibold text-secondary">Data Pelanggan</p>
+            <h1 class="font-serif text-3xl sm:text-4xl font-bold text-primary tracking-tight mt-0.5">Manajemen Pelanggan</h1>
+            <p class="text-sm text-on-surface-muted mt-1">
+                Kelola dan pantau informasi pelanggan OVEnoma beserta riwayat transaksi dan poin loyalty.
+            </p>
+        </div>
+    </div>
 
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            font-family: 'DM Sans', sans-serif;
-            background: #FAF6EF;
-            color: #493022;
-        }
-
-        .layout {
-            display: flex;
-            min-height: 100vh;
-        }
-
-        .main {
-            flex: 1;
-            min-width: 0;
-            padding: 32px 38px;
-        }
-
-        .topbar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            min-height: 40px;
-            margin-bottom: 35px;
-        }
-
-        .topbar small {
-            color: #967B68;
-            font-size: 12px;
-        }
-
-        .admin {
-            font-size: 13px;
-            font-weight: 700;
-        }
-
-        h1 {
-            font-family: 'Playfair Display', serif;
-            font-size: 32px;
-            margin-bottom: 8px;
-        }
-
-        .subtitle {
-            color: #947D6B;
-            font-size: 13px;
-            margin-bottom: 28px;
-        }
-
-        .stats {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 18px;
-            margin-bottom: 28px;
-        }
-
-        .stat,
-        .panel {
-            background: white;
-            border: 1px solid #EADFD4;
-            border-radius: 14px;
-            padding: 22px;
-        }
-
-        .stat p {
-            color: #947D6B;
-            font-size: 12px;
-            margin-bottom: 12px;
-        }
-
-        .stat h2 {
-            font-size: 27px;
-        }
-
-        .panel {
-            padding: 25px;
-        }
-
-        .panel h2 {
-            font-family: 'Playfair Display', serif;
-            font-size: 21px;
-            margin-bottom: 20px;
-        }
-
-        .toolbar {
-            display: flex;
-            gap: 12px;
-            margin-bottom: 20px;
-        }
-
-        input,
-        select {
-            border: 1px solid #E3D4C7;
-            border-radius: 8px;
-            padding: 11px 13px;
-            background: #FFFEFC;
-            color: #493022;
-            font-family: inherit;
-            font-size: 13px;
-        }
-
-        input {
-            flex: 1;
-            min-width: 100px;
-        }
-
-        button {
-            border: 0;
-            background: #76533D;
-            color: white;
-            border-radius: 8px;
-            padding: 11px 18px;
-            cursor: pointer;
-            font-family: inherit;
-        }
-
-        .table-wrap {
-            overflow-x: auto;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            min-width: 750px;
-        }
-
-        th {
-            text-align: left;
-            font-size: 11px;
-            color: #967B68;
-            background: #FAF6EF;
-            padding: 14px 12px;
-            white-space: nowrap;
-        }
-
-        td {
-            padding: 15px 12px;
-            border-bottom: 1px solid #F0E8E0;
-            font-size: 12px;
-        }
-
-        .customer-name {
-            font-weight: 700;
-            font-size: 13px;
-        }
-
-        .muted {
-            color: #9B897B;
-            margin-top: 4px;
-        }
-
-        .status {
-            display: inline-block;
-            background: #EAF2E8;
-            color: #54734E;
-            padding: 6px 10px;
-            border-radius: 20px;
-            font-size: 11px;
-        }
-
-        .empty {
-            text-align: center;
-            padding: 35px;
-            color: #947D6B;
-        }
-
-        .pagination {
-            margin-top: 20px;
-            font-size: 13px;
-        }
-
-        .pagination nav > div:first-child {
-            margin-bottom: 12px;
-        }
-
-        .pagination a,
-        .pagination span {
-            color: #76533D;
-            padding: 5px 9px;
-        }
-
-        @media(max-width: 900px) {
-            .main {
-                padding: 25px 20px;
-            }
-
-            .stats {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        @media(max-width: 600px) {
-            .layout {
-                display: block;
-            }
-
-            .main {
-                padding: 22px 15px;
-            }
-
-            .topbar {
-                margin-bottom: 25px;
-            }
-
-            .toolbar {
-                flex-direction: column;
-            }
-        }
-    </style>
-</head>
-
-<body>
-<div class="layout">
-
-    @include('admin.partials.sidebar', ['active' => 'pelanggan'])
-
-    <main class="main">
-
-        <div class="topbar">
-            <small>Admin Panel / Manajemen Pelanggan</small>
-
-            <div class="admin">
-                {{ auth()->user()->name }}
+    <!-- Compact Summary Info Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-4 mb-6">
+        <div class="bg-surface-card rounded-2xl border border-outline-soft p-4 flex items-center gap-3.5 shadow-sm">
+            <div class="w-11 h-11 rounded-xl bg-secondary-light flex items-center justify-center text-primary shrink-0">
+                <span class="material-symbols-outlined text-[22px]">group</span>
+            </div>
+            <div class="min-w-0">
+                <p class="text-xs font-medium text-on-surface-muted truncate">Total Pelanggan Terdaftar</p>
+                <p class="font-serif text-2xl font-bold text-primary leading-tight">{{ number_format($totalCustomers) }}</p>
             </div>
         </div>
 
-        <h1>Manajemen Pelanggan</h1>
-
-        <p class="subtitle">
-            Kelola dan pantau informasi pelanggan OVENOMA.
-        </p>
-
-        <section class="stats">
-            <div class="stat">
-                <p>Total Pelanggan Terdaftar</p>
-                <h2>{{ number_format($totalCustomers) }}</h2>
+        <div class="bg-surface-card rounded-2xl border border-outline-soft p-4 flex items-center gap-3.5 shadow-sm">
+            <div class="w-11 h-11 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-700 shrink-0">
+                <span class="material-symbols-outlined text-[22px]">receipt_long</span>
             </div>
-
-            <div class="stat">
-                <p>Total Pesanan Pelanggan</p>
-                <h2>{{ number_format($totalTransactions) }}</h2>
+            <div class="min-w-0">
+                <p class="text-xs font-medium text-on-surface-muted truncate">Total Pesanan Pelanggan</p>
+                <p class="font-serif text-2xl font-bold text-primary leading-tight">{{ number_format($totalTransactions) }}</p>
             </div>
+        </div>
 
-            <div class="stat">
-                <p>Loyalty Card Terdaftar</p>
-                <h2>{{ number_format($totalLoyaltyCards) }}</h2>
+        <div class="bg-surface-card rounded-2xl border border-outline-soft p-4 flex items-center gap-3.5 shadow-sm">
+            <div class="w-11 h-11 rounded-xl bg-amber-50 border border-amber-100 flex items-center justify-center text-amber-700 shrink-0">
+                <span class="material-symbols-outlined text-[22px]">loyalty</span>
             </div>
-        </section>
+            <div class="min-w-0">
+                <p class="text-xs font-medium text-on-surface-muted truncate">Loyalty Card Terdaftar</p>
+                <p class="font-serif text-2xl font-bold text-primary leading-tight">{{ number_format($totalLoyaltyCards) }}</p>
+            </div>
+        </div>
+    </div>
 
-        <section class="panel">
-            <h2>Daftar Pelanggan</h2>
+    <!-- Search & Sort Toolbar -->
+    <div class="bg-surface-card rounded-2xl border border-outline-soft p-3.5 sm:p-4 mb-5 shadow-sm">
+        <form action="{{ route('admin.customers.index') }}" method="GET" class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex flex-col sm:flex-row gap-3 flex-1">
+                <div class="relative flex-1 max-w-md">
+                    <span class="material-symbols-outlined text-[19px] text-on-surface-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+                    <input type="text"
+                           name="search"
+                           value="{{ request('search') }}"
+                           placeholder="Cari nama, email, atau nomor telepon..."
+                           class="w-full pl-10 pr-4 py-2 rounded-xl border border-outline-soft bg-background/60 text-sm text-on-surface placeholder:text-on-surface-muted/70 focus:border-secondary focus:ring-secondary/30"/>
+                </div>
 
-            <form action="{{ route('admin.customers.index') }}" method="GET" class="toolbar">
-                <input
-                    type="text"
-                    name="search"
-                    placeholder="Cari nama, email, atau nomor telepon..."
-                    value="{{ request('search') }}"
-                >
-
-                <select name="sort">
-                    <option value="newest" {{ request('sort', 'newest') === 'newest' ? 'selected' : '' }}>
-                        Terbaru
-                    </option>
-
-                    <option value="oldest" {{ request('sort') === 'oldest' ? 'selected' : '' }}>
-                        Terlama
-                    </option>
+                <select name="sort"
+                        onchange="this.form.submit()"
+                        class="rounded-xl border border-outline-soft bg-background/60 py-2 px-3.5 text-sm text-on-surface focus:border-secondary focus:ring-secondary/30 sm:w-44">
+                    <option value="newest" {{ request('sort', 'newest') === 'newest' ? 'selected' : '' }}>Terbaru</option>
+                    <option value="oldest" {{ request('sort') === 'oldest' ? 'selected' : '' }}>Terlama</option>
                 </select>
-
-                <button type="submit">Cari</button>
-            </form>
-
-            <div class="table-wrap">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>PELANGGAN</th>
-                            <th>NOMOR TELEPON</th>
-                            <th>JUMLAH PESANAN</th>
-                            <th>POIN LOYALTY</th>
-                            <th>STATUS AKUN</th>
-                            <th>TANGGAL DAFTAR</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        @forelse($customers as $customer)
-                            <tr>
-                                <td>
-                                    <div class="customer-name">
-                                        {{ $customer->name }}
-                                    </div>
-
-                                    <div class="muted">
-                                        {{ $customer->email }}
-                                    </div>
-                                </td>
-
-                                <td>{{ $customer->phone ?: '-' }}</td>
-
-                                <td>{{ $customer->orders_count }}</td>
-
-                                <td>
-                                    {{ number_format($customer->loyaltyAccount?->points_balance ?? 0) }} poin
-                                </td>
-
-                                <td>
-                                    <span class="status">Terdaftar</span>
-                                </td>
-
-                                <td>
-                                    {{ $customer->created_at?->format('d M Y') ?? '-' }}
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="6" class="empty">
-                                    Tidak ada data pelanggan yang ditemukan.
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
             </div>
 
-            <div class="pagination">
+            <div class="flex items-center gap-2">
+                <button type="submit"
+                        class="px-4 py-2 rounded-xl bg-secondary-light hover:bg-outline-soft text-primary text-xs font-semibold transition-colors">
+                    Cari
+                </button>
+
+                @if (request('search') || request('sort') === 'oldest')
+                    <a href="{{ route('admin.customers.index') }}"
+                       class="px-3 py-2 rounded-xl text-xs font-medium text-on-surface-muted hover:text-primary transition-colors">
+                        Reset
+                    </a>
+                @endif
+            </div>
+        </form>
+    </div>
+
+    <!-- Customers Table Card -->
+    <div class="bg-surface-card rounded-2xl border border-outline-soft shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="border-b border-outline-soft bg-background/60 text-[11px] uppercase tracking-wider text-on-surface-muted font-semibold">
+                        <th class="py-3.5 px-5">Pelanggan</th>
+                        <th class="py-3.5 px-5">Nomor Telepon</th>
+                        <th class="py-3.5 px-5 text-center">Jumlah Pesanan</th>
+                        <th class="py-3.5 px-5 text-center">Poin Loyalty</th>
+                        <th class="py-3.5 px-5 text-center">Status Akun</th>
+                        <th class="py-3.5 px-5 text-right">Tanggal Daftar</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-outline-soft/70 text-sm">
+                    @forelse ($customers as $customer)
+                        <tr class="hover:bg-background/40 transition-colors">
+                            <td class="py-4 px-5">
+                                <p class="font-semibold text-primary">{{ $customer->name }}</p>
+                                <p class="text-xs text-on-surface-muted mt-0.5">{{ $customer->email }}</p>
+                            </td>
+                            <td class="py-4 px-5 text-xs font-medium text-on-surface-muted whitespace-nowrap">
+                                {{ $customer->phone ?: '-' }}
+                            </td>
+                            <td class="py-4 px-5 text-center font-semibold text-primary whitespace-nowrap">
+                                {{ $customer->orders_count }}
+                            </td>
+                            <td class="py-4 px-5 text-center whitespace-nowrap">
+                                <span class="inline-flex items-center px-3 py-1 rounded-full bg-secondary-light border border-outline-soft text-xs font-semibold text-primary">
+                                    {{ number_format($customer->loyaltyAccount?->points_balance ?? 0) }} poin
+                                </span>
+                            </td>
+                            <td class="py-4 px-5 text-center whitespace-nowrap">
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                    Terdaftar
+                                </span>
+                            </td>
+                            <td class="py-4 px-5 text-right text-xs text-on-surface-muted whitespace-nowrap">
+                                {{ $customer->created_at?->translatedFormat('d M Y') ?? '-' }}
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" class="py-12 px-5 text-center text-sm text-on-surface-muted">
+                                Tidak ada data pelanggan yang ditemukan.
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        @if ($customers->hasPages())
+            <div class="p-4 border-t border-outline-soft">
                 {{ $customers->links() }}
             </div>
-        </section>
-
-    </main>
-</div>
-</body>
-</html>
+        @endif
+    </div>
+@endsection
