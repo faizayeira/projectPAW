@@ -274,19 +274,11 @@ class CheckoutController extends Controller
 
         $totals = $this->checkoutService->calculateTotals($subtotal, $discountAmount);
 
-        $pickupSlots = PickupSlot::query()
-            ->where('is_active', true)
-            ->whereDate('pickup_date', '>=', today())
-            ->orderBy('pickup_date')
-            ->orderBy('start_time')
-            ->get()
-            ->map(function (PickupSlot $slot) {
-                $slot->setAttribute('remaining_capacity', $slot->remainingCapacity());
-
-                return $slot;
-            })
-            ->filter(fn (PickupSlot $slot) => $slot->remaining_capacity > 0)
-            ->values();
+        $pickupSlots = $this->fetchAvailablePickupSlots();
+        if ($pickupSlots->isEmpty()) {
+            PickupSlot::ensureUpcomingSlots();
+            $pickupSlots = $this->fetchAvailablePickupSlots();
+        }
 
         $activePromosCount = Promotion::query()
             ->where('is_active', true)
@@ -307,6 +299,34 @@ class CheckoutController extends Controller
             'totals' => $totals,
             'user' => $request->user(),
         ]);
+    }
+
+    private function fetchAvailablePickupSlots(): Collection
+    {
+        $nowWib = now('Asia/Jakarta');
+        $todayWib = $nowWib->toDateString();
+        $currentTimeWib = $nowWib->format('H:i:s');
+
+        return PickupSlot::query()
+            ->where('is_active', true)
+            ->whereDate('pickup_date', '>=', $todayWib)
+            ->orderBy('pickup_date')
+            ->orderBy('start_time')
+            ->get()
+            ->filter(function (PickupSlot $slot) use ($todayWib, $currentTimeWib) {
+                if ($slot->pickup_date?->toDateString() === $todayWib && $slot->end_time <= $currentTimeWib) {
+                    return false;
+                }
+
+                return true;
+            })
+            ->map(function (PickupSlot $slot) {
+                $slot->setAttribute('remaining_capacity', $slot->remainingCapacity());
+
+                return $slot;
+            })
+            ->filter(fn (PickupSlot $slot) => $slot->remaining_capacity > 0)
+            ->values();
     }
 
     private function computePreviewSubtotal($user, array $validated): float

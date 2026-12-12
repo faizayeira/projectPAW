@@ -51,4 +51,37 @@ class PickupSlot extends Model
 
         return "{$start} - {$end} WIB";
     }
+
+    /**
+     * Ensure default daily pickup slots exist from today (WIB) through the next $days days.
+     */
+    public static function ensureUpcomingSlots(int $days = 3): void
+    {
+        $timeWindows = [
+            ['start' => '08:30:00', 'end' => '11:00:00', 'capacity' => 15],
+            ['start' => '11:00:00', 'end' => '14:00:00', 'capacity' => 15],
+            ['start' => '14:00:00', 'end' => '16:00:00', 'capacity' => 12],
+            ['start' => '16:00:00', 'end' => '18:00:00', 'capacity' => 12],
+        ];
+
+        $baseDate = now('Asia/Jakarta')->startOfDay();
+
+        for ($dayOffset = 0; $dayOffset <= $days; $dayOffset++) {
+            $date = $baseDate->copy()->addDays($dayOffset)->toDateString();
+
+            foreach ($timeWindows as $window) {
+                static::firstOrCreate(
+                    [
+                        'pickup_date' => $date,
+                        'start_time' => $window['start'],
+                        'end_time' => $window['end'],
+                    ],
+                    [
+                        'capacity' => $window['capacity'],
+                        'is_active' => true,
+                    ]
+                );
+            }
+        }
+    }
 }

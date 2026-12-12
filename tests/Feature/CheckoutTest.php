@@ -391,4 +391,24 @@ class CheckoutTest extends TestCase
         $this->actingAs($other)->post(route('checkout.payment.confirm', $order))->assertForbidden();
         $this->actingAs($other)->get(route('checkout.confirmation', $order))->assertForbidden();
     }
+
+    public function test_checkout_auto_generates_upcoming_pickup_slots_when_existing_slots_are_expired(): void
+    {
+        $user = $this->createCustomer();
+        $product = $this->createProduct(['stock' => 10]);
+
+        // Only a past slot exists in DB
+        $this->createSlot([
+            'pickup_date' => now('Asia/Jakarta')->subDays(3)->toDateString(),
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('checkout', $product))
+            ->assertOk()
+            ->assertDontSee('Saat ini belum ada jadwal slot pengambilan yang tersedia.');
+
+        $this->assertTrue(
+            PickupSlot::whereDate('pickup_date', '>', now('Asia/Jakarta')->toDateString())->exists()
+        );
+    }
 }

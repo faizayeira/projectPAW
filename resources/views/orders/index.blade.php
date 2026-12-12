@@ -11,6 +11,7 @@
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
     <script id="tailwind-config">
         tailwind.config = {
+            darkMode: "class",
             theme: {
                 extend: {
                     colors: {
@@ -195,7 +196,7 @@
         </div>
 
         <div class="pt-4">
-            {{ $orders->links() }}
+            {{ $orders->links('partials.ovenoma-pagination', ['itemLabel' => 'pesanan']) }}
         </div>
     @endif
 </main>
