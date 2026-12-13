@@ -245,34 +245,34 @@
         </div>
     @endif
 
+    <div id="cart-ajax-alert" class="alert-message" style="display: none;"></div>
+
     {{-- Judul halaman --}}
     <div class="cart-heading">
         <h1>Keranjang Belanja</h1>
         <p>
-            Anda memiliki {{ $cartCount }} produk
+            Anda memiliki <span id="cart-heading-count">{{ $cartCount }}</span> produk
             dalam keranjang belanja.
         </p>
     </div>
 
-    @if($cart->items->isEmpty())
+    {{-- Tampilan keranjang kosong --}}
+    <div id="cart-empty-state" class="cart-products empty-cart" style="{{ $cart->items->isEmpty() ? '' : 'display: none;' }}">
+        <h2>Keranjang Anda Masih Kosong</h2>
+        <p>
+            Sepertinya Anda belum memilih produk
+            favorit dari OVENOMA.
+        </p>
 
-        {{-- Tampilan keranjang kosong --}}
-        <div class="cart-products empty-cart">
-            <h2>Keranjang Anda Masih Kosong</h2>
-            <p>
-                Sepertinya Anda belum memilih produk
-                favorit dari OVENOMA.
-            </p>
+        <a href="{{ route('catalog') }}"
+           class="checkout-button">
+            Mulai Belanja
+        </a>
+    </div>
 
-            <a href="{{ route('catalog') }}"
-               class="checkout-button">
-                Mulai Belanja
-            </a>
-        </div>
+    @if($cart->items->isNotEmpty())
 
-    @else
-
-        <div class="cart-layout">
+        <div id="cart-filled-wrapper" class="cart-layout">
 
             {{-- Daftar produk --}}
             <div class="cart-products">
@@ -290,7 +290,7 @@
                                 $product->price * $item->quantity;
                         @endphp
 
-                        <div class="cart-product">
+                        <div class="cart-product" id="cart-item-row-{{ $item->id }}">
 
                             {{-- Foto produk --}}
                             <div>
@@ -330,6 +330,9 @@
                                     <form
                                         action="{{ route('cart.update', $item->id) }}"
                                         method="POST"
+                                        class="cart-qty-form"
+                                        data-item-id="{{ $item->id }}"
+                                        data-delta="-1"
                                     >
                                         @csrf
                                         @method('PATCH')
@@ -337,23 +340,27 @@
                                         <input
                                             type="hidden"
                                             name="quantity"
-                                            value="{{ $item->quantity - 1 }}"
+                                            value="{{ max(1, $item->quantity - 1) }}"
                                         >
 
                                         <button
                                             type="submit"
+                                            id="cart-dec-btn-{{ $item->id }}"
                                             {{ $item->quantity <= 1 ? 'disabled' : '' }}
                                         >
                                             −
                                         </button>
                                     </form>
 
-                                    <span>{{ $item->quantity }}</span>
+                                    <span id="cart-item-qty-{{ $item->id }}" data-qty="{{ $item->quantity }}">{{ $item->quantity }}</span>
 
                                     {{-- Tambah jumlah --}}
                                     <form
                                         action="{{ route('cart.update', $item->id) }}"
                                         method="POST"
+                                        class="cart-qty-form"
+                                        data-item-id="{{ $item->id }}"
+                                        data-delta="1"
                                     >
                                         @csrf
                                         @method('PATCH')
@@ -366,6 +373,7 @@
 
                                         <button
                                             type="submit"
+                                            id="cart-inc-btn-{{ $item->id }}"
                                             {{ $item->quantity >= $product->stock ? 'disabled' : '' }}
                                         >
                                             +
@@ -378,7 +386,8 @@
                                 <form
                                     action="{{ route('cart.destroy', $item->id) }}"
                                     method="POST"
-                                    onsubmit="return confirm('Hapus produk ini dari keranjang?')"
+                                    class="cart-delete-form"
+                                    data-item-id="{{ $item->id }}"
                                 >
                                     @csrf
                                     @method('DELETE')
@@ -394,7 +403,7 @@
                             </div>
 
                             {{-- Subtotal produk --}}
-                            <div class="product-subtotal">
+                            <div class="product-subtotal" id="cart-item-subtotal-{{ $item->id }}">
                                 Rp {{ number_format(
                                     $itemSubtotal,
                                     0, ',', '.'
@@ -421,12 +430,12 @@
 
                 <div class="summary-row">
                     <span>Total Produk</span>
-                    <span>{{ $cartCount }} pcs</span>
+                    <span id="summary-total-pcs">{{ $cartCount }} pcs</span>
                 </div>
 
                 <div class="summary-row">
                     <span>Subtotal</span>
-                    <span>
+                    <span id="summary-subtotal">
                         Rp {{ number_format(
                             $subtotal,
                             0, ',', '.'
@@ -436,7 +445,7 @@
 
                 <div class="summary-row summary-total">
                     <span>Total Pembayaran</span>
-                    <span>
+                    <span id="summary-total">
                         Rp {{ number_format(
                             $subtotal,
                             0, ',', '.'
@@ -461,5 +470,150 @@
     @endif
 
 </div>
+
+<script>
+    (function () {
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
+        const alertBox = document.getElementById('cart-ajax-alert');
+        const headingCount = document.getElementById('cart-heading-count');
+        const summaryPcs = document.getElementById('summary-total-pcs');
+        const summarySubtotal = document.getElementById('summary-subtotal');
+        const summaryTotal = document.getElementById('summary-total');
+        const headerBadge = document.getElementById('header-cart-badge');
+        const filledWrapper = document.getElementById('cart-filled-wrapper');
+        const emptyState = document.getElementById('cart-empty-state');
+
+        const formatIdr = (num) => 'Rp ' + Math.round(num).toLocaleString('id-ID');
+
+        const showAlert = (message, isError = false) => {
+            if (!alertBox) return;
+            alertBox.textContent = message;
+            alertBox.className = 'alert-message ' + (isError ? 'alert-error' : 'alert-success');
+            alertBox.style.display = 'block';
+        };
+
+        const hideAlert = () => {
+            if (!alertBox) return;
+            alertBox.style.display = 'none';
+        };
+
+        const syncGlobalTotals = (cartCount, subtotal) => {
+            if (headingCount) headingCount.textContent = cartCount;
+            if (summaryPcs) summaryPcs.textContent = `${cartCount} pcs`;
+            if (summarySubtotal) summarySubtotal.textContent = formatIdr(subtotal);
+            if (summaryTotal) summaryTotal.textContent = formatIdr(subtotal);
+
+            if (headerBadge) {
+                headerBadge.textContent = cartCount;
+                headerBadge.classList.toggle('bg-secondary', cartCount > 0);
+                headerBadge.classList.toggle('text-white', cartCount > 0);
+                headerBadge.classList.toggle('bg-outline-soft', cartCount === 0);
+                headerBadge.classList.toggle('text-primary', cartCount === 0);
+            }
+        };
+
+        document.querySelectorAll('.cart-qty-form').forEach((form) => {
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                hideAlert();
+
+                const itemId = form.dataset.itemId;
+                const delta = parseInt(form.dataset.delta || '0', 10);
+                const qtyEl = document.getElementById(`cart-item-qty-${itemId}`);
+                const decBtn = document.getElementById(`cart-dec-btn-${itemId}`);
+                const incBtn = document.getElementById(`cart-inc-btn-${itemId}`);
+                const currentQty = parseInt(qtyEl?.dataset.qty || qtyEl?.textContent || '1', 10);
+                const targetQty = Math.max(1, currentQty + delta);
+
+                if (decBtn) decBtn.disabled = true;
+                if (incBtn) incBtn.disabled = true;
+
+                try {
+                    const res = await fetch(form.action, {
+                        method: 'PATCH',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': csrfToken,
+                        },
+                        body: JSON.stringify({ quantity: targetQty }),
+                    });
+
+                    const data = await res.json();
+
+                    if (!res.ok) {
+                        showAlert(data.message || 'Gagal memperbarui jumlah produk.', true);
+                        if (decBtn) decBtn.disabled = currentQty <= 1;
+                        if (incBtn) incBtn.disabled = data.max_stock ? currentQty >= data.max_stock : false;
+                        return;
+                    }
+
+                    if (qtyEl) {
+                        qtyEl.textContent = data.quantity;
+                        qtyEl.dataset.qty = data.quantity;
+                    }
+
+                    const subtotalEl = document.getElementById(`cart-item-subtotal-${itemId}`);
+                    if (subtotalEl) {
+                        subtotalEl.textContent = formatIdr(data.item_subtotal);
+                    }
+
+                    if (decBtn) decBtn.disabled = data.quantity <= 1;
+                    if (incBtn) incBtn.disabled = data.quantity >= data.stock;
+
+                    syncGlobalTotals(data.cart_count, data.subtotal);
+                } catch (err) {
+                    showAlert('Terjadi kesalahan jaringan saat memperbarui keranjang.', true);
+                    if (decBtn) decBtn.disabled = currentQty <= 1;
+                    if (incBtn) incBtn.disabled = false;
+                }
+            });
+        });
+
+        document.querySelectorAll('.cart-delete-form').forEach((form) => {
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                if (!confirm('Hapus produk ini dari keranjang?')) {
+                    return;
+                }
+
+                hideAlert();
+                const itemId = form.dataset.itemId;
+                const rowEl = document.getElementById(`cart-item-row-${itemId}`);
+                const btn = form.querySelector('button[type="submit"]');
+                if (btn) btn.disabled = true;
+
+                try {
+                    const res = await fetch(form.action, {
+                        method: 'DELETE',
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': csrfToken,
+                        },
+                    });
+
+                    const data = await res.json();
+                    if (!res.ok) {
+                        showAlert(data.message || 'Gagal menghapus produk dari keranjang.', true);
+                        if (btn) btn.disabled = false;
+                        return;
+                    }
+
+                    rowEl?.remove();
+                    syncGlobalTotals(data.cart_count, data.subtotal);
+                    showAlert(data.message || 'Produk berhasil dihapus dari keranjang.', false);
+
+                    if (data.is_empty) {
+                        if (filledWrapper) filledWrapper.style.display = 'none';
+                        if (emptyState) emptyState.style.display = 'block';
+                    }
+                } catch (err) {
+                    showAlert('Terjadi kesalahan jaringan saat menghapus produk.', true);
+                    if (btn) btn.disabled = false;
+                }
+            });
+        });
+    })();
+</script>
 
 @endsection

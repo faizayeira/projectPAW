@@ -89,6 +89,13 @@ class CartController extends Controller
             ->findOrFail($id);
 
         if ($validated['quantity'] > $cartItem->product->stock) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => 'Jumlah melebihi stok tersedia.',
+                    'max_stock' => (int) $cartItem->product->stock,
+                ], 422);
+            }
+
             return back()->with(
                 'error',
                 'Jumlah melebihi stok tersedia.'
@@ -99,6 +106,20 @@ class CartController extends Controller
             'quantity' => $validated['quantity'],
         ]);
 
+        if ($request->expectsJson()) {
+            $summary = $this->resolveCartSummary($cartItem->cart);
+
+            return response()->json([
+                'message' => 'Jumlah produk berhasil diperbarui.',
+                'item_id' => $cartItem->id,
+                'quantity' => (int) $cartItem->quantity,
+                'stock' => (int) $cartItem->product->stock,
+                'item_subtotal' => (float) ($cartItem->product->price * $cartItem->quantity),
+                'cart_count' => $summary['cart_count'],
+                'subtotal' => $summary['subtotal'],
+            ]);
+        }
+
         return back()->with(
             'success',
             'Jumlah produk berhasil diperbarui.'
@@ -106,20 +127,48 @@ class CartController extends Controller
     }
 
     // Menghapus produk dari keranjang
-    public function destroy(int $id)
+    public function destroy(Request $request, int $id)
     {
         $cartItem = CartItem::query()
             ->whereHas('cart', function ($query) {
                 $query->where('user_id', Auth::id());
             })
+            ->with('cart')
             ->findOrFail($id);
 
+        $cart = $cartItem->cart;
         $cartItem->delete();
+
+        if ($request->expectsJson()) {
+            $summary = $this->resolveCartSummary($cart);
+
+            return response()->json([
+                'message' => 'Produk berhasil dihapus dari keranjang.',
+                'item_id' => $id,
+                'cart_count' => $summary['cart_count'],
+                'subtotal' => $summary['subtotal'],
+                'is_empty' => $summary['cart_count'] === 0,
+            ]);
+        }
 
         return back()->with(
             'success',
             'Produk berhasil dihapus dari keranjang.'
         );
+    }
+
+    /**
+     * @return array{cart_count: int, subtotal: float}
+     */
+    private function resolveCartSummary(Cart $cart): array
+    {
+        $cart->load('items.product');
+        $validItems = $cart->items->filter(fn ($item) => $item->product !== null);
+
+        return [
+            'cart_count' => (int) $validItems->sum('quantity'),
+            'subtotal' => (float) $validItems->sum(fn ($item) => $item->product->price * $item->quantity),
+        ];
     }
 }
 
