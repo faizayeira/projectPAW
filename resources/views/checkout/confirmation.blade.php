@@ -138,7 +138,7 @@
 
                     @if ($order->discount_amount > 0)
                         <div class="flex items-center justify-between text-secondary">
-                            <span>Diskon Promo {{ $order->promotion ? "({$order->promotion->code})" : '' }}</span>
+                            <span>{{ $order->discountLabel() }}</span>
                             <span class="font-semibold">-Rp {{ number_format($order->discount_amount, 0, ',', '.') }}</span>
                         </div>
                     @endif
@@ -178,6 +178,24 @@
                             Rp {{ number_format($order->total_amount, 0, ',', '.') }}
                         </span>
                     </div>
+
+                    @if (($estimatedOrderPoints ?? 0) > 0 && (($loyaltySettings->is_active ?? true) || ($earnedOrderPoints ?? 0) > 0))
+                        <div class="mt-3 rounded-lg bg-secondary-soft border border-outline-soft/50 px-3.5 py-2.5 flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-2 text-xs text-on-surface-muted">
+                                <span class="material-symbols-outlined text-[17px] text-secondary">stars</span>
+                                <span>
+                                    @if ($order->order_status === 'completed' && ($earnedOrderPoints ?? 0) > 0)
+                                        <strong class="text-primary-dark">Poin Loyalty Diterima</strong> • Sudah masuk ke akun Anda
+                                    @else
+                                        <strong class="text-primary-dark">Estimasi Poin Loyalty</strong> • Masuk saat pesanan Selesai
+                                    @endif
+                                </span>
+                            </div>
+                            <span class="px-2.5 py-0.5 rounded-full bg-secondary-light text-primary font-bold text-xs shrink-0">
+                                +{{ number_format($estimatedOrderPoints, 0, ',', '.') }} Poin
+                            </span>
+                        </div>
+                    @endif
                 </div>
             </div>
         </div>

@@ -13,7 +13,8 @@ use Illuminate\Validation\ValidationException;
 class OrderManagementService
 {
     public function __construct(
-        private readonly CheckoutService $checkoutService
+        private readonly CheckoutService $checkoutService,
+        private readonly LoyaltyService $loyaltyService
     ) {
     }
 
@@ -81,6 +82,10 @@ class OrderManagementService
                 'new_status' => $targetStatus,
                 'note' => $note ?: $this->defaultTransitionNote($targetStatus),
             ]);
+
+            if ($targetStatus === 'completed') {
+                $this->loyaltyService->awardPointsForCompletedOrder($lockedOrder);
+            }
 
             return $lockedOrder->fresh(['items.product', 'pickupSlot', 'promotion', 'payment', 'statusHistories.changedBy', 'user']);
         });
@@ -171,6 +176,7 @@ class OrderManagementService
             }
 
             $lockedOrder->update(['order_status' => 'cancelled']);
+            $this->checkoutService->restoreVoucherIfUsed($lockedOrder);
 
             OrderStatusHistory::create([
                 'order_id' => $lockedOrder->id,

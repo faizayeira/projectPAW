@@ -140,6 +140,18 @@ Route::middleware(['role:admin'])->prefix('admin')->name('admin.')->group(functi
     Route::put('/loyalty/settings', [AdminLoyaltyController::class, 'updateSettings'])
         ->name('loyalty.update-settings');
 
+    Route::post('/loyalty/rewards', [AdminLoyaltyController::class, 'storeReward'])
+        ->name('loyalty.rewards.store');
+
+    Route::put('/loyalty/rewards/{reward}', [AdminLoyaltyController::class, 'updateReward'])
+        ->name('loyalty.rewards.update');
+
+    Route::patch('/loyalty/rewards/{reward}/toggle', [AdminLoyaltyController::class, 'toggleReward'])
+        ->name('loyalty.rewards.toggle');
+
+    Route::delete('/loyalty/rewards/{reward}', [AdminLoyaltyController::class, 'destroyReward'])
+        ->name('loyalty.rewards.destroy');
+
     // Kelola Kategori
     Route::get('/categories', [AdminCategoryController::class, 'index'])
         ->name('categories.index');

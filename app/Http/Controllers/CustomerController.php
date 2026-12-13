@@ -19,6 +19,10 @@ class CustomerController extends Controller
                     $q->where('name', 'like', "%{$search}%")
                         ->orWhere('email', 'like', "%{$search}%")
                         ->orWhere('phone', 'like', "%{$search}%");
+
+                    if (preg_match('/^OVN-0*(\d+)$/i', trim($search), $matches)) {
+                        $q->orWhereHas('loyaltyAccount', fn ($la) => $la->where('id', (int) $matches[1]));
+                    }
                 });
             })
             ->when($request->sort === 'oldest', function ($query) {

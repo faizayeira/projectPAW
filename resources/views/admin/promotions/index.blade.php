@@ -160,7 +160,7 @@
                         <th class="px-5 py-3">Minimum Pembelian</th>
                         <th class="px-5 py-3">Periode</th>
                         <th class="px-5 py-3">Status</th>
-                        <th class="px-5 py-3">Aksi</th>
+                        <th class="px-5 py-3 text-right">Aksi</th>
                     </tr>
                 </thead>
 
@@ -172,14 +172,14 @@
                                 <div class="font-medium">{{ $promotion->name }}</div>
                                 <div class="text-xs text-[#A18D7B]">{{ $promotion->description }}</div>
                             </td>
-                            <td class="px-5 py-4">
+                            <td class="px-5 py-4 whitespace-nowrap font-medium">
                                 @if($promotion->discount_type === 'percentage')
                                     {{ number_format((float) $promotion->discount_value, 0, ',', '.') }}%
                                 @else
                                     Rp {{ number_format((float) $promotion->discount_value, 0, ',', '.') }}
                                 @endif
                             </td>
-                            <td class="px-5 py-4">
+                            <td class="px-5 py-4 whitespace-nowrap">
                                 Rp {{ number_format((float) $promotion->minimum_order, 0, ',', '.') }}
                             </td>
                             <td class="px-5 py-4 whitespace-nowrap">
@@ -195,28 +195,35 @@
                                     <span class="rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-600">Nonaktif</span>
                                 @endif
                             </td>
-                            <td class="px-5 py-4">
-                                <div class="flex flex-wrap gap-2">
-                                    <button type="button"
-                                        onclick="document.getElementById('editPromo{{ $promotion->id }}').classList.toggle('hidden')"
-                                        class="text-xs font-medium text-blue-700 hover:underline">
-                                        Edit
-                                    </button>
+                            <td class="px-5 py-4 text-right whitespace-nowrap">
+                                <div class="inline-flex flex-col items-stretch gap-1.5 min-w-[152px]">
+                                    <div class="grid grid-cols-2 gap-1.5">
+                                        <button type="button"
+                                            onclick="document.getElementById('editPromo{{ $promotion->id }}').classList.toggle('hidden')"
+                                            class="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg border border-outline-soft bg-surface-card hover:bg-secondary-light/60 text-primary text-xs font-semibold transition-colors">
+                                            <span class="material-symbols-outlined text-[15px]">edit</span>
+                                            <span>Edit</span>
+                                        </button>
+
+                                        <form action="{{ route('admin.promotions.destroy', $promotion->id) }}" method="POST"
+                                            onsubmit="return confirm('Yakin ingin menghapus promo ini?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit"
+                                                class="w-full inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg border border-red-200 bg-red-50/60 hover:bg-red-100 text-red-700 text-xs font-semibold transition-colors">
+                                                <span class="material-symbols-outlined text-[15px]">delete</span>
+                                                <span>Hapus</span>
+                                            </button>
+                                        </form>
+                                    </div>
 
                                     <form action="{{ route('admin.promotions.toggle', $promotion->id) }}" method="POST">
                                         @csrf
                                         @method('PATCH')
-                                        <button type="submit" class="text-xs font-medium text-amber-700 hover:underline">
-                                            {{ $promotion->is_active ? 'Nonaktifkan' : 'Aktifkan' }}
-                                        </button>
-                                    </form>
-
-                                    <form action="{{ route('admin.promotions.destroy', $promotion->id) }}" method="POST"
-                                        onsubmit="return confirm('Yakin ingin menghapus promo ini?')">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="text-xs font-medium text-red-700 hover:underline">
-                                            Hapus
+                                        <button type="submit"
+                                            class="w-full inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors {{ $promotion->is_active ? 'border-amber-200 bg-amber-50/70 hover:bg-amber-100 text-amber-800' : 'border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100 text-emerald-700' }}">
+                                            <span class="material-symbols-outlined text-[15px]">{{ $promotion->is_active ? 'pause_circle' : 'check_circle' }}</span>
+                                            <span>{{ $promotion->is_active ? 'Nonaktifkan' : 'Aktifkan' }}</span>
                                         </button>
                                     </form>
                                 </div>

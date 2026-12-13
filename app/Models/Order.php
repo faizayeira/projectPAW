@@ -7,8 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 class Order extends Model
 {
     protected $fillable = [
-        'user_id', 'pickup_slot_id', 'promotion_id', 'order_number', 
-        'order_status', 'subtotal', 'discount_amount', 'total_amount', 
+        'user_id', 'pickup_slot_id', 'promotion_id', 'reward_redemption_id', 'order_number',
+        'order_status', 'subtotal', 'discount_amount', 'total_amount',
         'notes', 'expires_at'
     ];
 
@@ -32,6 +32,11 @@ class Order extends Model
     public function promotion()
     {
         return $this->belongsTo(Promotion::class);
+    }
+
+    public function rewardRedemption()
+    {
+        return $this->belongsTo(RewardRedemption::class);
     }
 
     public function items()
@@ -64,6 +69,11 @@ class Order extends Model
         return $this->hasMany(Refund::class);
     }
 
+    public function loyaltyTransactions()
+    {
+        return $this->hasMany(LoyaltyTransaction::class);
+    }
+
     /**
      * Subtotal after discount before 11% PPN.
      */
@@ -78,5 +88,18 @@ class Order extends Model
     public function getTaxAmountAttribute(): float
     {
         return max(0.0, round((float) $this->total_amount - $this->net_subtotal, 2));
+    }
+
+    public function discountLabel(): string
+    {
+        if ($this->promotion) {
+            return "Diskon Promo ({$this->promotion->code})";
+        }
+
+        if ($this->rewardRedemption?->reward) {
+            return "Voucher Loyalty ({$this->rewardRedemption->reward->name})";
+        }
+
+        return 'Diskon / Potongan';
     }
 }

@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\LoyaltyAccount;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Schema;
 
 class AuthController extends Controller
 {
@@ -31,6 +33,13 @@ class AuthController extends Controller
             'password' => $validated['password'],
             'role' => 'customer',
         ]);
+
+        if (Schema::hasTable('loyalty_accounts')) {
+            LoyaltyAccount::firstOrCreate(
+                ['user_id' => $user->id],
+                ['points_balance' => 0]
+            );
+        }
 
         Auth::login($user);
 

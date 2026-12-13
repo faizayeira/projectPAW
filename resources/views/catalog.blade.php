@@ -197,6 +197,13 @@
         </div>
 
         @php
+            $loyaltyScheme = $loyaltySettings ?? (object) ['minimum_purchase' => 10000, 'points_earned' => 1, 'is_active' => true];
+            $calcProductPoints = function (float $price) use ($loyaltyScheme): int {
+                if (! $loyaltyScheme->is_active || $price <= 0) {
+                    return 0;
+                }
+                return (int) floor($price / max(1, (int) $loyaltyScheme->minimum_purchase)) * max(1, (int) $loyaltyScheme->points_earned);
+            };
             $resolveProductImage = function (?string $imagePath): ?string {
                 if (! $imagePath) {
                     return null;
@@ -216,7 +223,7 @@
             @forelse($products as $product)
                 @php
                     $imgUrl = $resolveProductImage($product->image);
-                    $earnedPts = (int) floor($product->price / 10000);
+                    $earnedPts = $calcProductPoints((float) $product->price);
                 @endphp
                 <a class="relative group bg-surface-card rounded-2xl overflow-hidden border border-outline-soft p-3 sm:p-4 flex flex-col transition-all duration-300 hover:shadow-xl hover:-translate-y-1 hover:border-secondary"
                    href="{{ route('product.detail', $product->id) }}">

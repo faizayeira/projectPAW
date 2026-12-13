@@ -324,7 +324,7 @@
                     </div>
                     @if ($order->discount_amount > 0)
                         <div class="flex justify-between text-secondary">
-                            <span>Diskon Promo {{ $order->promotion ? "({$order->promotion->code})" : '' }}</span>
+                            <span>{{ $order->discountLabel() }}</span>
                             <span class="font-semibold">-Rp {{ number_format($order->discount_amount, 0, ',', '.') }}</span>
                         </div>
                     @endif
@@ -345,6 +345,31 @@
                     </div>
                     <p class="font-serif text-2xl font-bold text-primary-dark">Rp {{ number_format($order->total_amount, 0, ',', '.') }}</p>
                 </div>
+
+                @if (! in_array($order->order_status, ['cancelled', 'expired'], true) && (($earnedOrderPoints ?? 0) > 0 || (($loyaltySettings->is_active ?? true) && ($estimatedOrderPoints ?? 0) > 0)))
+                    @php
+                        $displayOrderPoints = $order->order_status === 'completed'
+                            ? ($earnedOrderPoints ?? 0)
+                            : ($estimatedOrderPoints ?? 0);
+                    @endphp
+                    @if ($displayOrderPoints > 0)
+                        <div class="rounded-lg bg-secondary-soft border border-outline-soft/50 px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
+                            <span class="inline-flex items-center gap-1.5 text-on-surface-muted">
+                                <span class="material-symbols-outlined text-[16px] text-secondary">stars</span>
+                                <span>
+                                    @if ($order->order_status === 'completed')
+                                        Poin masuk ke <a href="{{ route('loyalty.index') }}" class="font-semibold text-primary-dark underline">Loyalty Card</a>
+                                    @else
+                                        Estimasi poin (masuk saat <strong class="text-primary-dark">Selesai</strong>)
+                                    @endif
+                                </span>
+                            </span>
+                            <span class="px-2 py-0.5 rounded-full bg-secondary-light text-primary font-bold shrink-0">
+                                +{{ number_format($displayOrderPoints, 0, ',', '.') }} Poin
+                            </span>
+                        </div>
+                    @endif
+                @endif
 
                 @if ($order->order_status === 'pending_payment')
                     <div class="pt-3 space-y-2 print:hidden">

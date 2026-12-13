@@ -104,6 +104,11 @@
                             <td class="py-4 px-5">
                                 <p class="font-semibold text-primary">{{ $customer->name }}</p>
                                 <p class="text-xs text-on-surface-muted mt-0.5">{{ $customer->email }}</p>
+                                @if ($customer->loyaltyAccount)
+                                    <p class="text-[11px] font-mono font-semibold text-secondary mt-0.5">
+                                        {{ $customer->loyaltyAccount->memberCode() }}
+                                    </p>
+                                @endif
                             </td>
                             <td class="py-4 px-5 text-xs font-medium text-on-surface-muted whitespace-nowrap">
                                 {{ $customer->phone ?: '-' }}

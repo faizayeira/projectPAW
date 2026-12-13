@@ -169,7 +169,7 @@
                         </div>
                         @if ($order->discount_amount > 0)
                             <div class="flex justify-between text-secondary">
-                                <span>Diskon Promo {{ $order->promotion ? "({$order->promotion->code})" : '' }}</span>
+                                <span>{{ $order->discountLabel() }}</span>
                                 <span class="font-semibold">-Rp {{ number_format($order->discount_amount, 0, ',', '.') }}</span>
                             </div>
                             <div class="flex justify-between">

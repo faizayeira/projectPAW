@@ -265,6 +265,14 @@
     </div>
 
     @php
+        $loyaltyScheme = $loyaltySettings ?? (object) ['minimum_purchase' => 10000, 'points_earned' => 1, 'is_active' => true];
+        $calcProductPoints = function (float $price) use ($loyaltyScheme): int {
+            if (! $loyaltyScheme->is_active || $price <= 0) {
+                return 0;
+            }
+            return (int) floor($price / max(1, (int) $loyaltyScheme->minimum_purchase)) * max(1, (int) $loyaltyScheme->points_earned);
+        };
+
         $resolveProductImage = function (?string $imagePath): ?string {
             if (! $imagePath) {
                 return null;
@@ -352,7 +360,7 @@
                 @foreach ($bestSellers as $product)
                     @php
                         $imgUrl = $resolveProductImage($product->image);
-                        $earnedPts = (int) floor($product->price / 10000);
+                        $earnedPts = $calcProductPoints((float) $product->price);
                     @endphp
                     <a class="reveal-item group relative bg-surface-card rounded-2xl overflow-hidden border border-outline-soft p-3 sm:p-4 flex flex-col transition-all duration-300 hover:shadow-xl hover:-translate-y-1 hover:border-secondary"
                        href="{{ route('product.detail', $product->id) }}">
@@ -417,9 +425,12 @@
                                 <p class="font-sans text-sm sm:text-base font-bold text-secondary">
                                     Rp {{ number_format($item['price'], 0, ',', '.') }}
                                 </p>
-                                <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full bg-secondary-light text-primary text-[10px] font-semibold">
-                                    +{{ (int) floor($item['price'] / 10000) }} Poin
-                                </span>
+                                @php $fallbackPts = $calcProductPoints((float) $item['price']); @endphp
+                                @if ($fallbackPts > 0)
+                                    <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full bg-secondary-light text-primary text-[10px] font-semibold">
+                                        +{{ $fallbackPts }} Poin
+                                    </span>
+                                @endif
                             </div>
                         </div>
                     </a>
@@ -461,7 +472,11 @@
                     </h2>
 
                     <p class="text-sm sm:text-base text-[#FAF6EF]/85 leading-relaxed max-w-2xl">
-                        Nikmati keuntungan eksklusif sebagai member OVEnoma. Dapatkan <strong>1 poin untuk setiap kelipatan Rp 10.000 belanja</strong>, kumpulkan saldonya di Loyalty Card kamu, dan tukarkan menjadi voucher potongan maupun menu pastry pilihan.
+                        @if ($loyaltyScheme->is_active)
+                            Nikmati keuntungan eksklusif sebagai member OVEnoma. Dapatkan <strong>{{ $loyaltyScheme->points_earned }} poin untuk setiap kelipatan Rp {{ number_format($loyaltyScheme->minimum_purchase, 0, ',', '.') }} belanja</strong> (dihitung dari subtotal setelah diskon, belum termasuk PPN 11%) saat pesanan selesai diambil, lalu tukarkan menjadi reward pilihan.
+                        @else
+                            Kumpulkan saldo poin OVEnoma Loyalty Card Anda dan tukarkan menjadi berbagai reward pilihan di halaman Loyalty Card.
+                        @endif
                     </p>
 
                     <div class="pt-2 flex flex-wrap items-center gap-3">
@@ -474,6 +489,10 @@
                                class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-secondary hover:bg-[#946640] text-white text-sm font-semibold transition-all shadow-md">
                                 <span>Belanja &amp; Tambah Poin</span>
                                 <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+                            </a>
+                            <a href="{{ route('loyalty.index') }}"
+                               class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-sm font-medium transition-colors">
+                                <span>Lihat &amp; Tukar Reward</span>
                             </a>
                         @else
                             <a href="{{ route('register') }}"
@@ -508,7 +527,9 @@
 
                         <div class="space-y-1 mb-6">
                             <p class="text-[11px] uppercase tracking-wider text-secondary-light/70">Aturan Poin</p>
-                            <p class="font-serif text-xl font-bold text-white">Rp 10.000 = 1 Poin</p>
+                            <p class="font-serif text-xl font-bold text-white">
+                                {{ $loyaltyScheme->is_active ? 'Rp ' . number_format($loyaltyScheme->minimum_purchase, 0, ',', '.') . ' = ' . $loyaltyScheme->points_earned . ' Poin' : 'Sementara Nonaktif' }}
+                            </p>
                         </div>
 
                         <div class="flex items-end justify-between pt-4 border-t border-white/15 text-xs">
@@ -555,7 +576,7 @@
                 @foreach ($latestProducts as $product)
                     @php
                         $imgUrl = $resolveProductImage($product->image);
-                        $earnedPts = (int) floor($product->price / 10000);
+                        $earnedPts = $calcProductPoints((float) $product->price);
                     @endphp
                     <a class="reveal-item group relative bg-surface-card rounded-2xl overflow-hidden border border-outline-soft p-3 sm:p-4 flex flex-col transition-all duration-300 hover:shadow-xl hover:-translate-y-1 hover:border-secondary"
                        href="{{ route('product.detail', $product->id) }}">
@@ -618,9 +639,12 @@
                                 <p class="font-sans text-sm sm:text-base font-bold text-secondary">
                                     Rp {{ number_format($item['price'], 0, ',', '.') }}
                                 </p>
-                                <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full bg-secondary-light text-primary text-[10px] font-semibold">
-                                    +{{ (int) floor($item['price'] / 10000) }} Poin
-                                </span>
+                                @php $fallbackPts = $calcProductPoints((float) $item['price']); @endphp
+                                @if ($fallbackPts > 0)
+                                    <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full bg-secondary-light text-primary text-[10px] font-semibold">
+                                        +{{ $fallbackPts }} Poin
+                                    </span>
+                                @endif
                             </div>
                         </div>
                     </a>

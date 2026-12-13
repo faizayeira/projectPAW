@@ -6,12 +6,18 @@ use App\Models\CartItem;
 use App\Models\LoyaltyAccount;
 use App\Models\Product;
 use App\Models\Promotion;
+use App\Services\LoyaltyService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
 class HomeController extends Controller
 {
+    public function __construct(
+        private readonly LoyaltyService $loyaltyService
+    ) {
+    }
+
     /**
      * Display the storefront homepage with dynamic products, promotions, cart count, and loyalty info.
      */
@@ -19,6 +25,7 @@ class HomeController extends Controller
     {
         $cartCount = 0;
         $loyaltyPoints = null;
+        $loyaltySettings = $this->loyaltyService->getSettings();
         $bestSellers = collect();
         $latestProducts = collect();
         $promotions = collect();
@@ -83,6 +90,7 @@ class HomeController extends Controller
         return view('welcome', compact(
             'cartCount',
             'loyaltyPoints',
+            'loyaltySettings',
             'bestSellers',
             'latestProducts',
             'promotions',

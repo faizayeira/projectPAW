@@ -4,12 +4,18 @@ namespace App\Http\Controllers;
 
 use App\Models\CartItem;
 use App\Models\Product;
+use App\Services\LoyaltyService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Schema;
 
 class ProductController extends Controller
 {
+    public function __construct(
+        private readonly LoyaltyService $loyaltyService
+    ) {
+    }
+
     /**
      * Display a listing of active products.
      */
@@ -62,6 +68,7 @@ class ProductController extends Controller
 
         // 8. Hitung jumlah item keranjang user yang sedang login
         $cartCount = $this->resolveCartCount();
+        $loyaltySettings = $this->loyaltyService->getSettings();
 
         return view('catalog', compact(
             'products',
@@ -69,7 +76,8 @@ class ProductController extends Controller
             'search',
             'selectedCategory',
             'sort',
-            'cartCount'
+            'cartCount',
+            'loyaltySettings'
         ));
     }
 
@@ -78,10 +86,11 @@ class ProductController extends Controller
      */
     public function show(Product $product)
     {
-        $points = floor($product->price / 10000);
+        $loyaltySettings = $this->loyaltyService->getSettings();
+        $points = $this->loyaltyService->calculatePointsForAmount((float) $product->price);
         $cartCount = $this->resolveCartCount();
 
-        return view('product_detail', compact('product', 'points', 'cartCount'));
+        return view('product_detail', compact('product', 'points', 'cartCount', 'loyaltySettings'));
     }
 
     private function resolveCartCount(): int

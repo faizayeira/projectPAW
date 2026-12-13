@@ -9,6 +9,7 @@ use App\Models\Payment;
 use App\Models\PickupSlot;
 use App\Models\Product;
 use App\Models\Promotion;
+use App\Models\RewardRedemption;
 use App\Models\StockReservation;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -77,6 +78,64 @@ class CheckoutService
         }
 
         return $promotion;
+    }
+
+    /**
+     * Validate and resolve an optional approved voucher reward redemption for the user.
+     *
+     * @throws ValidationException
+     */
+    public function resolveRewardRedemption(User $user, ?int $redemptionId, bool $lockForUpdate = false): ?RewardRedemption
+    {
+        if (! $redemptionId) {
+            return null;
+        }
+
+        $query = RewardRedemption::query()->with(['reward', 'loyaltyAccount']);
+        if ($lockForUpdate) {
+            $query->lockForUpdate();
+        }
+
+        $redemption = $query->whereKey($redemptionId)->first();
+
+        if (! $redemption || $redemption->loyaltyAccount?->user_id !== $user->id) {
+            throw ValidationException::withMessages([
+                'reward_redemption_id' => 'Voucher reward tidak ditemukan pada akun Anda.',
+            ]);
+        }
+
+        if ($redemption->status !== 'approved') {
+            throw ValidationException::withMessages([
+                'reward_redemption_id' => 'Voucher reward sudah dipakai, dibatalkan, atau belum aktif.',
+            ]);
+        }
+
+        if (! $redemption->reward || ! $redemption->reward->isVoucher()) {
+            throw ValidationException::withMessages([
+                'reward_redemption_id' => 'Reward yang dipilih bukan voucher potongan Checkout.',
+            ]);
+        }
+
+        return $redemption;
+    }
+
+    /**
+     * Restore a voucher redemption back to 'approved' if an order is cancelled or expired.
+     */
+    public function restoreVoucherIfUsed(Order $order): void
+    {
+        if (! $order->reward_redemption_id) {
+            return;
+        }
+
+        $redemption = RewardRedemption::query()
+            ->whereKey($order->reward_redemption_id)
+            ->lockForUpdate()
+            ->first();
+
+        if ($redemption && $redemption->status === 'completed') {
+            $redemption->update(['status' => 'approved']);
+        }
     }
 
     /**
@@ -182,8 +241,20 @@ class CheckoutService
                 ]);
             }
 
-            $promotion = $this->resolvePromotion($payload['promo_code'] ?? null, $subtotal);
-            $discountAmount = $promotion ? $promotion->calculateDiscount($subtotal) : 0.0;
+            $promoCode = trim((string) ($payload['promo_code'] ?? ''));
+            $rewardRedemptionId = ! empty($payload['reward_redemption_id']) ? (int) $payload['reward_redemption_id'] : null;
+
+            if ($promoCode !== '' && $rewardRedemptionId !== null) {
+                throw ValidationException::withMessages([
+                    'promo_code' => 'Setiap checkout hanya dapat menggunakan satu kode promo atau satu voucher reward.',
+                ]);
+            }
+
+            $promotion = $this->resolvePromotion($promoCode, $subtotal);
+            $rewardRedemption = $this->resolveRewardRedemption($user, $rewardRedemptionId, true);
+            $discountAmount = $promotion
+                ? $promotion->calculateDiscount($subtotal)
+                : ($rewardRedemption?->reward?->calculateDiscount($subtotal) ?? 0.0);
             $totals = $this->calculateTotals($subtotal, $discountAmount);
 
             $now = now();
@@ -194,6 +265,7 @@ class CheckoutService
                 'user_id' => $user->id,
                 'pickup_slot_id' => $slot->id,
                 'promotion_id' => $promotion?->id,
+                'reward_redemption_id' => $rewardRedemption?->id,
                 'order_number' => $orderNumber,
                 'order_status' => 'pending_payment',
                 'subtotal' => $totals['subtotal'],
@@ -202,6 +274,10 @@ class CheckoutService
                 'notes' => $payload['notes'] ?? null,
                 'expires_at' => $expiresAt,
             ]);
+
+            if ($rewardRedemption) {
+                $rewardRedemption->update(['status' => 'completed']);
+            }
 
             foreach ($orderItemsData as $itemData) {
                 /** @var Product $product */
@@ -249,7 +325,7 @@ class CheckoutService
                 $cart->items()->delete();
             }
 
-            return $order->load(['items.product', 'pickupSlot', 'promotion', 'payment']);
+            return $order->load(['items.product', 'pickupSlot', 'promotion', 'rewardRedemption.reward', 'payment']);
         });
     }
 
@@ -393,6 +469,7 @@ class CheckoutService
         $now = now();
 
         $order->update(['order_status' => 'expired']);
+        $this->restoreVoucherIfUsed($order);
 
         $order->stockReservations()
             ->where('status', 'active')

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Order;
 use App\Services\CheckoutService;
+use App\Services\LoyaltyService;
 use App\Services\OrderManagementService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -14,7 +15,8 @@ class OrderController extends Controller
 {
     public function __construct(
         private readonly CheckoutService $checkoutService,
-        private readonly OrderManagementService $orderManagementService
+        private readonly OrderManagementService $orderManagementService,
+        private readonly LoyaltyService $loyaltyService
     ) {
     }
 
@@ -76,6 +78,7 @@ class OrderController extends Controller
             'items.product.category',
             'pickupSlot',
             'promotion',
+            'rewardRedemption.reward',
             'payment',
             'statusHistories' => fn ($q) => $q->latest(),
             'statusHistories.changedBy',
@@ -86,6 +89,9 @@ class OrderController extends Controller
             'order' => $order,
             'taxAmount' => $order->tax_amount,
             'netSubtotal' => $order->net_subtotal,
+            'loyaltySettings' => $this->loyaltyService->getSettings(),
+            'earnedOrderPoints' => $this->loyaltyService->earnedPointsForOrder($order),
+            'estimatedOrderPoints' => $this->loyaltyService->estimatePointsForOrder($order),
         ]);
     }
 

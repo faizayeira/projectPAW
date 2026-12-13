@@ -27,4 +27,14 @@ class LoyaltyAccount extends Model
     {
         return $this->hasMany(RewardRedemption::class);
     }
+
+    public static function formatMemberCode(int $id): string
+    {
+        return 'OVN-' . str_pad((string) max(0, $id), 5, '0', STR_PAD_LEFT);
+    }
+
+    public function memberCode(): string
+    {
+        return self::formatMemberCode((int) $this->id);
+    }
 }

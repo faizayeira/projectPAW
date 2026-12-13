@@ -115,21 +115,20 @@
                     <span>Manajemen Pelanggan</span>
                 </a>
 
-                <a href="#"
-                   title="Halaman Kelola Loyalty Card belum tersedia"
-                   class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-on-surface-muted hover:bg-secondary-light/70 hover:text-primary transition-colors">
+                <a href="{{ route('admin.loyalty.index') }}"
+                   class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors {{ request()->routeIs('admin.loyalty.*') ? 'bg-primary text-white shadow-sm' : 'text-on-surface-muted hover:bg-secondary-light/70 hover:text-primary' }}">
                     <span class="material-symbols-outlined text-[19px]">loyalty</span>
                     <span>Kelola Loyalty Card</span>
                 </a>
 
                 <a href="{{ route('admin.promotions.index') }}"
-                   class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-on-surface-muted hover:bg-secondary-light/70 hover:text-primary transition-colors">
+                   class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors {{ request()->routeIs('admin.promotions.*') ? 'bg-primary text-white shadow-sm' : 'text-on-surface-muted hover:bg-secondary-light/70 hover:text-primary' }}">
                     <span class="material-symbols-outlined text-[19px]">local_offer</span>
-                    <span>Kelola Promo & Diskon</span>
+                    <span>Kelola Promo &amp; Diskon</span>
                 </a>
-                
+
                 <a href="{{ route('admin.reports.sales') }}"
-                class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-on-surface-muted hover:bg-secondary-light/70 hover:text-primary transition-colors">
+                   class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors {{ request()->routeIs('admin.reports.*') ? 'bg-primary text-white shadow-sm' : 'text-on-surface-muted hover:bg-secondary-light/70 hover:text-primary' }}">
                     <span class="material-symbols-outlined text-[19px]">bar_chart</span>
                     <span>Laporan Penjualan</span>
                 </a>

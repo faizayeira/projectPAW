@@ -77,7 +77,20 @@
             </div>
             <div class="space-y-4">
                 <h1 class="font-serif text-3xl sm:text-4xl text-primary font-bold">{{ $product->name }}</h1>
-                <p class="text-2xl font-sans font-bold text-secondary">Rp {{ number_format($product->price, 0, ',', '.') }}</p>
+                <div class="flex flex-wrap items-center gap-3">
+                    <p class="text-2xl font-sans font-bold text-secondary">Rp {{ number_format($product->price, 0, ',', '.') }}</p>
+                    @if (($loyaltySettings->is_active ?? true) && ($points ?? 0) > 0)
+                        <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-secondary-light border border-outline-soft text-primary text-xs font-semibold">
+                            <span class="material-symbols-outlined text-[15px] text-secondary">stars</span>
+                            Estimasi +{{ number_format($points, 0, ',', '.') }} Poin Loyalty
+                        </span>
+                    @endif
+                </div>
+                @if (($loyaltySettings->is_active ?? true) && ($points ?? 0) > 0)
+                    <p class="text-xs text-on-surface-muted">
+                        Dapatkan <strong>{{ $loyaltySettings->points_earned ?? 1 }} poin setiap kelipatan Rp {{ number_format($loyaltySettings->minimum_purchase ?? 10000, 0, ',', '.') }}</strong> (dihitung dari subtotal setelah diskon, belum termasuk PPN 11%) saat pesanan selesai diambil.
+                    </p>
+                @endif
                 <p class="text-base text-on-surface-muted">Stok tersedia: <strong>{{ $product->stock }}</strong></p>
                 @if($product->description)
                     <section>

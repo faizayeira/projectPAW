@@ -311,9 +311,11 @@
                                 Kupon Promo &amp; Voucher
                             </span>
                             <span class="text-[10px] font-bold uppercase tracking-wider text-secondary">
-                                {{ $activePromosCount }} PROMO AKTIF
+                                {{ $activePromosCount }} TERSEDIA
                             </span>
                         </div>
+
+                        <input type="hidden" id="reward-redemption-input" name="reward_redemption_id" value="{{ $rewardRedemptionId ?? '' }}"/>
 
                         <div class="flex gap-2">
                             <input type="text" id="promo-code-input" name="promo_code" value="{{ $promoCode }}"
@@ -329,26 +331,157 @@
                             {{ $promoError }}
                         </div>
 
-                        <div id="active-promo-badge" class="{{ $appliedPromo ? 'flex' : 'hidden' }} items-center justify-between p-2.5 rounded-lg bg-secondary-soft border border-secondary/30">
-                            <div class="flex items-center gap-2 text-xs">
-                                <span class="material-symbols-outlined text-[16px] text-secondary">verified</span>
-                                <span class="font-bold text-primary-dark" id="active-promo-code-text">{{ $appliedPromo?->code }}</span>
-                                <span class="text-[11px] text-secondary" id="active-promo-desc-text">
-                                    @if ($appliedPromo)
+                        @php
+                            $hasActiveDiscount = ($appliedPromo || $appliedVoucher);
+                            $activeDiscountTitle = $appliedPromo?->code ?? $appliedVoucher?->reward?->name;
+                        @endphp
+                        <div id="active-promo-badge" class="{{ $hasActiveDiscount ? 'flex' : 'hidden' }} items-center justify-between p-2.5 rounded-lg bg-secondary-soft border border-secondary/30">
+                            <div class="flex items-center gap-2 text-xs min-w-0">
+                                <span class="material-symbols-outlined text-[16px] text-secondary shrink-0">verified</span>
+                                <span class="font-bold text-primary-dark truncate" id="active-promo-code-text">{{ $activeDiscountTitle }}</span>
+                                <span class="text-[11px] text-secondary shrink-0" id="active-promo-desc-text">
+                                    @if ($hasActiveDiscount)
                                         (Potongan Rp {{ number_format($totals['discount_amount'], 0, ',', '.') }})
                                     @endif
                                 </span>
                             </div>
-                            <button type="button" id="clear-promo-btn" class="text-on-surface-muted hover:text-primary-dark" title="Hapus promo">
+                            <button type="button" id="clear-promo-btn" class="text-on-surface-muted hover:text-primary-dark shrink-0" title="Hapus diskon / voucher">
                                 <span class="material-symbols-outlined text-[16px]">close</span>
                             </button>
                         </div>
 
+                        @if (($availableVouchers ?? collect())->isNotEmpty() || ($activePromotions ?? collect())->isNotEmpty())
+                            @php
+                                $firstOptionSummary = null;
+                                if ($appliedPromo) {
+                                    $firstOptionSummary = "Dipakai: {$appliedPromo->code}";
+                                } elseif ($appliedVoucher?->reward) {
+                                    $firstOptionSummary = "Dipakai: {$appliedVoucher->reward->name}";
+                                } else {
+                                    $firstOptionSummary = "Pilih Promo / Voucher Reward ({$activePromosCount} tersedia)";
+                                }
+                            @endphp
+                            <div id="discount-dropdown-wrapper" class="relative pt-0.5">
+                                <button type="button"
+                                        id="discount-dropdown-trigger"
+                                        aria-expanded="false"
+                                        class="w-full rounded-lg border border-outline-soft bg-white hover:border-secondary px-3 py-2.5 flex items-center justify-between gap-2 text-left transition-colors cursor-pointer">
+                                    <span class="inline-flex items-center gap-2 min-w-0">
+                                        <span class="material-symbols-outlined text-[16px] text-secondary shrink-0">sell</span>
+                                        <span id="discount-dropdown-label" class="text-xs font-medium text-primary-dark truncate">
+                                            {{ $firstOptionSummary }}
+                                        </span>
+                                    </span>
+                                    <span id="discount-dropdown-chevron" class="material-symbols-outlined text-[18px] text-on-surface-muted transition-transform duration-150 shrink-0">
+                                        expand_more
+                                    </span>
+                                </button>
+
+                                <div id="discount-dropdown-menu"
+                                     class="hidden mt-1.5 rounded-xl border border-outline-soft bg-white shadow-lg max-h-56 overflow-y-auto divide-y divide-outline-soft/30">
+                                    @if (($availableVouchers ?? collect())->isNotEmpty())
+                                        <div class="px-3 py-1.5 bg-secondary-soft/70 text-[10px] font-bold uppercase tracking-wider text-secondary">
+                                            Voucher Reward Saya (Loyalty)
+                                        </div>
+                                        @foreach ($availableVouchers as $voucher)
+                                            @php
+                                                $vReward = $voucher->reward;
+                                                $isVSelected = $appliedVoucher && $appliedVoucher->id === $voucher->id;
+                                            @endphp
+                                            <button type="button"
+                                                    data-discount-source="voucher"
+                                                    data-reward-redemption-id="{{ $voucher->id }}"
+                                                    data-promo-code=""
+                                                    data-option-title="{{ $vReward->name }}"
+                                                    class="discount-option-btn w-full text-left px-3 py-2.5 flex items-center justify-between gap-2 transition-colors cursor-pointer {{ $isVSelected ? 'bg-secondary-soft' : 'bg-white hover:bg-secondary-soft/40' }}">
+                                                <div class="min-w-0 space-y-0.5">
+                                                    <div class="flex flex-wrap items-center gap-1.5">
+                                                        <span class="text-xs font-semibold text-primary-dark truncate">{{ $vReward->name }}</span>
+                                                        <span class="px-1.5 py-0.5 rounded bg-secondary-pill text-[10px] font-semibold text-secondary">
+                                                            {{ $vReward->discountLabel() }}
+                                                        </span>
+                                                    </div>
+                                                    <p class="text-[11px] text-on-surface-muted truncate">
+                                                        Voucher Loyalty Card • Tanpa minimum belanja
+                                                    </p>
+                                                </div>
+                                                <span class="discount-option-status shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full {{ $isVSelected ? 'bg-primary text-white' : 'bg-secondary-pill text-primary-dark' }}">
+                                                    {{ $isVSelected ? 'Dipakai' : 'Pilih' }}
+                                                </span>
+                                            </button>
+                                        @endforeach
+                                    @endif
+
+                                    @if (($activePromotions ?? collect())->isNotEmpty())
+                                        <div class="px-3 py-1.5 bg-secondary-soft/70 text-[10px] font-bold uppercase tracking-wider text-secondary">
+                                            Promo &amp; Diskon Toko
+                                        </div>
+                                        @foreach ($activePromotions as $promo)
+                                            @php
+                                                $isSelected = $appliedPromo && $appliedPromo->id === $promo->id;
+                                                $minOrder = (float) $promo->minimum_order;
+                                                $isEligible = $totals['subtotal'] >= $minOrder;
+                                                $discountBadge = $promo->discount_type === 'percentage'
+                                                    ? 'Diskon ' . rtrim(rtrim(number_format((float) $promo->discount_value, 2, '.', ''), '0'), '.') . '%'
+                                                    : 'Potongan Rp ' . number_format((float) $promo->discount_value, 0, ',', '.');
+                                            @endphp
+                                            <button type="button"
+                                                    data-discount-source="promo"
+                                                    data-promo-code="{{ $promo->code }}"
+                                                    data-reward-redemption-id=""
+                                                    data-min-order="{{ $minOrder }}"
+                                                    data-option-title="{{ $promo->code }}"
+                                                    class="discount-option-btn w-full text-left px-3 py-2.5 flex items-center justify-between gap-2 transition-colors cursor-pointer {{ $isSelected ? 'bg-secondary-soft' : 'bg-white hover:bg-secondary-soft/40' }}">
+                                                <div class="min-w-0 space-y-0.5">
+                                                    <div class="flex flex-wrap items-center gap-1.5">
+                                                        <span class="font-mono text-[11px] font-bold text-primary-dark">{{ $promo->code }}</span>
+                                                        <span class="px-1.5 py-0.5 rounded bg-secondary-pill text-[10px] font-semibold text-secondary">
+                                                            {{ $discountBadge }}
+                                                        </span>
+                                                    </div>
+                                                    <p class="text-[11px] text-on-surface-muted truncate">
+                                                        {{ $promo->name }} • {{ $minOrder > 0 ? 'Min. Rp ' . number_format($minOrder, 0, ',', '.') : 'Tanpa minimum belanja' }}
+                                                    </p>
+                                                </div>
+                                                <span class="discount-option-status shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full {{ $isSelected ? 'bg-primary text-white' : ($isEligible ? 'bg-secondary-pill text-primary-dark' : 'bg-stone-100 text-on-surface-muted') }}">
+                                                    @if ($isSelected)
+                                                        Dipakai
+                                                    @elseif ($isEligible)
+                                                        Pilih
+                                                    @else
+                                                        Min. Rp {{ number_format($minOrder, 0, ',', '.') }}
+                                                    @endif
+                                                </span>
+                                            </button>
+                                        @endforeach
+                                    @endif
+                                </div>
+                            </div>
+                        @endif
+
+                        <p class="text-[10px] text-on-surface-muted">
+                            * Setiap transaksi checkout dapat menggunakan <strong>1 kode promo</strong> atau <strong>1 voucher reward</strong>.
+                        </p>
+
                         <div class="rounded-lg bg-secondary-soft/60 border border-outline-soft/40 p-3 flex items-start gap-2.5 text-[11px] text-on-surface-muted">
                             <span class="material-symbols-outlined text-[16px] text-secondary shrink-0">stars</span>
-                            <p>
-                                Penukaran poin <strong class="text-primary-dark">OVEnoma Rewards</strong> dilakukan pada modul Rewards. Transaksi ini menggunakan kupon promo toko jika tersedia.
-                            </p>
+                            <div class="space-y-1 flex-1">
+                                @if ($loyaltySettings->is_active ?? true)
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="font-semibold text-primary-dark">Estimasi Poin Loyalty</span>
+                                        <span id="summary-estimated-points" class="inline-flex items-center px-2 py-0.5 rounded-full bg-secondary-light text-primary font-bold text-[11px]">
+                                            +{{ number_format($estimatedPoints ?? 0, 0, ',', '.') }} Poin
+                                        </span>
+                                    </div>
+                                    <p>
+                                        Dihitung <strong class="text-primary-dark">{{ $loyaltySettings->points_earned ?? 1 }} poin per kelipatan Rp {{ number_format($loyaltySettings->minimum_purchase ?? 10000, 0, ',', '.') }}</strong> dari subtotal setelah diskon (belum termasuk PPN 11%). Poin otomatis masuk ke <strong class="text-primary-dark">Loyalty Card</strong> saat pesanan berstatus <strong class="text-primary-dark">Selesai</strong>.
+                                    </p>
+                                @else
+                                    <p>
+                                        Penukaran poin <strong class="text-primary-dark">OVEnoma Rewards</strong> dilakukan pada modul Loyalty Card. Program penambahan poin belanja sedang dijeda sementara.
+                                    </p>
+                                @endif
+                            </div>
                         </div>
                     </div>
 
@@ -362,7 +495,13 @@
                         <div id="summary-discount-row" class="{{ $totals['discount_amount'] > 0 ? 'flex' : 'hidden' }} items-center justify-between text-secondary">
                             <span class="inline-flex items-center gap-1.5">
                                 <span class="material-symbols-outlined text-[14px]">sell</span>
-                                <span id="summary-discount-label">Diskon Kupon Promo ({{ $appliedPromo?->code }})</span>
+                                <span id="summary-discount-label">
+                                    @if ($appliedVoucher?->reward)
+                                        Voucher Loyalty ({{ $appliedVoucher->reward->name }})
+                                    @else
+                                        Diskon Kupon Promo ({{ $appliedPromo?->code }})
+                                    @endif
+                                </span>
                             </span>
                             <span class="font-semibold" id="summary-discount">-Rp {{ number_format($totals['discount_amount'], 0, ',', '.') }}</span>
                         </div>
@@ -422,34 +561,103 @@
 <script>
     (function () {
         const promoInput = document.getElementById('promo-code-input');
+        const rewardRedemptionInput = document.getElementById('reward-redemption-input');
         const applyBtn = document.getElementById('apply-promo-btn');
         const clearBtn = document.getElementById('clear-promo-btn');
         const feedbackEl = document.getElementById('promo-feedback');
         const activeBadge = document.getElementById('active-promo-badge');
         const activeCodeText = document.getElementById('active-promo-code-text');
         const activeDescText = document.getElementById('active-promo-desc-text');
+        const dropdownWrapper = document.getElementById('discount-dropdown-wrapper');
+        const dropdownTrigger = document.getElementById('discount-dropdown-trigger');
+        const dropdownMenu = document.getElementById('discount-dropdown-menu');
+        const dropdownLabel = document.getElementById('discount-dropdown-label');
+        const dropdownChevron = document.getElementById('discount-dropdown-chevron');
+        const totalAvailableOptions = {{ (int) $activePromosCount }};
+
+        const setDropdownOpen = (open) => {
+            if (!dropdownMenu || !dropdownTrigger) return;
+            dropdownMenu.classList.toggle('hidden', !open);
+            dropdownTrigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+            dropdownChevron?.classList.toggle('rotate-180', open);
+        };
+
+        dropdownTrigger?.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const isCurrentlyOpen = !dropdownMenu.classList.contains('hidden');
+            setDropdownOpen(!isCurrentlyOpen);
+        });
+
+        document.addEventListener('click', (e) => {
+            if (dropdownWrapper && !dropdownWrapper.contains(e.target)) {
+                setDropdownOpen(false);
+            }
+        });
 
         const formatIdr = (num) => Math.round(num).toLocaleString('id-ID');
 
-        const updateSummaryUi = (totals, promoCode = null) => {
+        const updateSummaryUi = (totals, promoCode = null, estimatedPoints = null, discountSource = null, rewardRedemptionId = null) => {
             document.getElementById('summary-subtotal').textContent = 'Rp ' + formatIdr(totals.subtotal);
             document.getElementById('summary-net-subtotal').textContent = 'Rp ' + formatIdr(totals.net_subtotal);
             document.getElementById('summary-tax').textContent = 'Rp ' + formatIdr(totals.tax_amount);
             document.getElementById('summary-total').textContent = formatIdr(totals.total_amount);
 
+            const pointsEl = document.getElementById('summary-estimated-points');
+            if (pointsEl && estimatedPoints !== null && estimatedPoints !== undefined) {
+                pointsEl.textContent = '+' + formatIdr(estimatedPoints) + ' Poin';
+            }
+
             const discountRow = document.getElementById('summary-discount-row');
             if (totals.discount_amount > 0 && promoCode) {
                 discountRow.classList.remove('hidden');
                 discountRow.classList.add('flex');
-                document.getElementById('summary-discount-label').textContent = `Diskon Kupon Promo (${promoCode})`;
+                document.getElementById('summary-discount-label').textContent = discountSource === 'voucher'
+                    ? `Voucher Loyalty (${promoCode})`
+                    : `Diskon Kupon Promo (${promoCode})`;
                 document.getElementById('summary-discount').textContent = '-Rp ' + formatIdr(totals.discount_amount);
+                if (dropdownLabel) {
+                    dropdownLabel.textContent = `Dipakai: ${promoCode}`;
+                }
             } else {
                 discountRow.classList.add('hidden');
                 discountRow.classList.remove('flex');
+                if (dropdownLabel) {
+                    dropdownLabel.textContent = `Pilih Promo / Voucher Reward (${totalAvailableOptions} tersedia)`;
+                }
             }
+
+            document.querySelectorAll('.discount-option-btn').forEach((btn) => {
+                const source = btn.dataset.discountSource;
+                const code = btn.dataset.promoCode || '';
+                const vId = btn.dataset.rewardRedemptionId || '';
+                const minOrder = parseFloat(btn.dataset.minOrder || '0');
+                const isSelected = totals.discount_amount > 0 && (
+                    (source === 'voucher' && discountSource === 'voucher' && String(rewardRedemptionId || '') === vId) ||
+                    (source === 'promo' && discountSource === 'promo' && promoCode === code)
+                );
+                const isEligible = source === 'voucher' ? true : (totals.subtotal >= minOrder);
+                const statusEl = btn.querySelector('.discount-option-status');
+
+                btn.classList.toggle('bg-secondary-soft', !!isSelected);
+                btn.classList.toggle('bg-white', !isSelected);
+
+                if (statusEl) {
+                    statusEl.classList.remove('bg-primary', 'text-white', 'bg-secondary-pill', 'text-primary-dark', 'bg-stone-100', 'text-on-surface-muted');
+                    if (isSelected) {
+                        statusEl.textContent = 'Dipakai';
+                        statusEl.classList.add('bg-primary', 'text-white');
+                    } else if (isEligible) {
+                        statusEl.textContent = 'Pilih';
+                        statusEl.classList.add('bg-secondary-pill', 'text-primary-dark');
+                    } else {
+                        statusEl.textContent = 'Min. Rp ' + formatIdr(minOrder);
+                        statusEl.classList.add('bg-stone-100', 'text-on-surface-muted');
+                    }
+                }
+            });
         };
 
-        const runPromoPreview = async (codeToCheck) => {
+        const runDiscountPreview = async ({ promoCode = '', rewardRedemptionId = '' } = {}) => {
             const csrf = document.querySelector('meta[name="csrf-token"]')?.content;
             const mode = @json($mode);
             const productId = @json($directProduct?->id);
@@ -465,7 +673,8 @@
                         'X-CSRF-TOKEN': csrf,
                     },
                     body: JSON.stringify({
-                        promo_code: codeToCheck,
+                        promo_code: promoCode,
+                        reward_redemption_id: rewardRedemptionId || null,
                         mode: mode,
                         product_id: productId,
                         quantity: quantity,
@@ -474,14 +683,23 @@
 
                 const data = await res.json();
                 if (data.totals) {
-                    updateSummaryUi(data.totals, data.valid && !data.cleared ? data.code : null);
+                    updateSummaryUi(
+                        data.totals,
+                        data.valid && !data.cleared ? data.code : null,
+                        data.estimated_points,
+                        data.discount_source || null,
+                        data.reward_redemption_id || null
+                    );
                 }
 
                 if (!res.ok || !data.valid) {
-                    feedbackEl.textContent = data.message || 'Kode promo tidak valid.';
+                    feedbackEl.textContent = data.message || 'Promo atau voucher tidak valid.';
                     feedbackEl.classList.remove('hidden');
                     activeBadge.classList.add('hidden');
                     activeBadge.classList.remove('flex');
+                    if (rewardRedemptionInput && rewardRedemptionId) {
+                        rewardRedemptionInput.value = '';
+                    }
                     return;
                 }
 
@@ -489,27 +707,62 @@
                 if (data.cleared) {
                     activeBadge.classList.add('hidden');
                     activeBadge.classList.remove('flex');
-                    promoInput.value = '';
+                    if (promoInput) promoInput.value = '';
+                    if (rewardRedemptionInput) rewardRedemptionInput.value = '';
+                } else if (data.discount_source === 'voucher') {
+                    if (promoInput) promoInput.value = '';
+                    if (rewardRedemptionInput) rewardRedemptionInput.value = String(data.reward_redemption_id || '');
+                    activeCodeText.textContent = data.code;
+                    activeDescText.textContent = `(${data.discount_label} • Potongan Rp ${formatIdr(data.totals.discount_amount)})`;
+                    activeBadge.classList.remove('hidden');
+                    activeBadge.classList.add('flex');
                 } else {
-                    promoInput.value = data.code;
+                    if (rewardRedemptionInput) rewardRedemptionInput.value = '';
+                    if (promoInput) promoInput.value = data.code;
                     activeCodeText.textContent = data.code;
                     activeDescText.textContent = `(${data.discount_label} • Potongan Rp ${formatIdr(data.totals.discount_amount)})`;
                     activeBadge.classList.remove('hidden');
                     activeBadge.classList.add('flex');
                 }
             } catch (err) {
-                feedbackEl.textContent = 'Gagal memverifikasi kode promo.';
+                feedbackEl.textContent = 'Gagal memverifikasi promo atau voucher.';
                 feedbackEl.classList.remove('hidden');
             }
         };
 
         if (applyBtn) {
-            applyBtn.addEventListener('click', () => runPromoPreview(promoInput.value));
+            applyBtn.addEventListener('click', () => {
+                if (rewardRedemptionInput) rewardRedemptionInput.value = '';
+                runDiscountPreview({ promoCode: promoInput.value, rewardRedemptionId: '' });
+            });
         }
 
         if (clearBtn) {
-            clearBtn.addEventListener('click', () => runPromoPreview(''));
+            clearBtn.addEventListener('click', () => runDiscountPreview({ promoCode: '', rewardRedemptionId: '' }));
         }
+
+        document.querySelectorAll('.discount-option-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const source = btn.dataset.discountSource;
+                const code = btn.dataset.promoCode || '';
+                const vId = btn.dataset.rewardRedemptionId || '';
+                const isSamePromo = source === 'promo' && promoInput && promoInput.value.trim().toUpperCase() === code.toUpperCase() && !(rewardRedemptionInput && rewardRedemptionInput.value);
+                const isSameVoucher = source === 'voucher' && rewardRedemptionInput && rewardRedemptionInput.value === vId;
+
+                setDropdownOpen(false);
+
+                if (isSamePromo || isSameVoucher) {
+                    runDiscountPreview({ promoCode: '', rewardRedemptionId: '' });
+                    return;
+                }
+
+                if (source === 'voucher') {
+                    runDiscountPreview({ promoCode: '', rewardRedemptionId: vId });
+                } else {
+                    runDiscountPreview({ promoCode: code, rewardRedemptionId: '' });
+                }
+            });
+        });
 
         // Direct Buy Quantity Stepper
         const qtyInput = document.getElementById('direct-qty-input');
@@ -528,7 +781,10 @@
                 document.getElementById(`item-qty-label-${productId}`).textContent = `${clamped} × Rp ${formatIdr(unitPrice)}`;
                 document.getElementById(`item-subtotal-${productId}`).textContent = `Rp ${formatIdr(unitPrice * clamped)}`;
                 document.getElementById('summary-subtotal-label').textContent = `Subtotal Produk (${clamped} item)`;
-                runPromoPreview(promoInput ? promoInput.value : '');
+                runDiscountPreview({
+                    promoCode: promoInput ? promoInput.value : '',
+                    rewardRedemptionId: rewardRedemptionInput ? rewardRedemptionInput.value : '',
+                });
             };
 
             qtyDec?.addEventListener('click', () => syncDirectQty(parseInt(qtyInput.value, 10) - 1));

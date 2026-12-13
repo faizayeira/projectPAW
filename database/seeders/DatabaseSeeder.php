@@ -31,6 +31,7 @@ class DatabaseSeeder extends Seeder
             ProductDummySeeder::class,
             PickupSlotDummySeeder::class,
             PromotionDummySeeder::class,
+            RewardDummySeeder::class,
         ]);
 
     }

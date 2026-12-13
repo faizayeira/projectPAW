@@ -220,14 +220,14 @@
             <span>Manajemen Pelanggan</span>
         </a>
 
-        <a href="#" class="{{ $active === 'laporan' ? 'active' : '' }}">
+        <a href="{{ route('admin.reports.sales') }}" class="{{ $active === 'laporan' ? 'active' : '' }}">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                 <path d="M4 20V10h4v10M10 20V4h4v16M16 20v-7h4v7"/>
             </svg>
             <span>Laporan Penjualan</span>
         </a>
 
-        <a href="#" class="{{ $active === 'loyalty' ? 'active' : '' }}">
+        <a href="{{ route('admin.loyalty.index') }}" class="{{ $active === 'loyalty' ? 'active' : '' }}">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                 <path d="M20 12.5 12.5 20 3 10.5V3h7.5L20 12.5Z"/>
                 <circle cx="7.5" cy="7.5" r="1"/>
@@ -235,7 +235,7 @@
             <span>Kelola Loyalty Card</span>
         </a>
 
-        <a href="#" class="{{ $active === 'promo' ? 'active' : '' }}">
+        <a href="{{ route('admin.promotions.index') }}" class="{{ $active === 'promo' ? 'active' : '' }}">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                 <path d="M20 12.5 12.5 20 3 10.5V3h7.5L20 12.5Z"/>
                 <path d="m8 8 8 8"/>
