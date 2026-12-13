@@ -214,7 +214,6 @@
                                                         {{ $slot->pickup_date->translatedFormat('d M Y') }}
                                                     </p>
                                                     <p class="text-on-surface-muted mt-0.5">{{ $slot->formattedTimeRange() }}</p>
-                                                    <p class="text-[11px] text-secondary font-medium mt-1">Tersisa {{ $slot->remaining_capacity }} kuota</p>
                                                 </div>
                                             </label>
                                         @endforeach
