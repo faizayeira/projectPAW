@@ -122,18 +122,16 @@
                     <span>Kelola Loyalty Card</span>
                 </a>
 
-                <a href="#"
-                   title="Halaman Laporan Penjualan belum tersedia"
+                <a href="{{ route('admin.promotions.index') }}"
                    class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-on-surface-muted hover:bg-secondary-light/70 hover:text-primary transition-colors">
+                    <span class="material-symbols-outlined text-[19px]">local_offer</span>
+                    <span>Kelola Promo & Diskon</span>
+                </a>
+                
+                <a href="{{ route('admin.reports.sales') }}"
+                class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-on-surface-muted hover:bg-secondary-light/70 hover:text-primary transition-colors">
                     <span class="material-symbols-outlined text-[19px]">bar_chart</span>
                     <span>Laporan Penjualan</span>
-                </a>
-
-                <a href="#"
-                   title="Halaman Kelola Promo & Diskon belum tersedia"
-                   class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-on-surface-muted hover:bg-secondary-light/70 hover:text-primary transition-colors">
-                    <span class="material-symbols-outlined text-[19px]">sell</span>
-                    <span>Kelola Promo &amp; Diskon</span>
                 </a>
             </nav>
         </div>

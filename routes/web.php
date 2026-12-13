@@ -1,9 +1,14 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
+use App\Http\Controllers\Admin\LoyaltyController as AdminLoyaltyController;
+use App\Http\Controllers\Admin\SalesReportController;
+use App\Http\Controllers\Admin\PromotionController;
+
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CartController;
@@ -46,12 +51,13 @@ Route::get('/product/{product}', [ProductController::class, 'show'])
 
 // Fitur yang membutuhkan login
 Route::middleware(['auth'])->group(function () {
-    
+
+    // Loyalty Card Customer
     Route::get('/loyalty-card', [LoyaltyController::class, 'index'])
-    ->name('loyalty.index');
+        ->name('loyalty.index');
 
     Route::post('/loyalty-card/redeem/{id}', [LoyaltyController::class, 'redeem'])
-    ->name('loyalty.redeem');
+        ->name('loyalty.redeem');
 
     // Profil Pengguna
     Route::get('/profile', [ProfileController::class, 'index'])
@@ -95,12 +101,12 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/checkout/confirmation/{order}', [CheckoutController::class, 'confirmation'])
         ->name('checkout.confirmation');
 
-    // Beli Sekarang dari Detail Produk
+    // Beli Sekarang
     Route::get('/checkout/{product}', [CheckoutController::class, 'direct'])
         ->whereNumber('product')
         ->name('checkout');
 
-    // Riwayat Pesanan & Detail Pesanan Customer
+    // Riwayat Pesanan Customer
     Route::get('/orders', [OrderController::class, 'index'])
         ->name('orders.index');
 
@@ -116,11 +122,23 @@ Route::middleware(['auth'])->group(function () {
 // Halaman khusus admin
 Route::middleware(['role:admin'])->prefix('admin')->name('admin.')->group(function () {
 
+    // Dashboard
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])
         ->name('dashboard');
 
+    // Kelola Pelanggan
     Route::get('/customers', [CustomerController::class, 'index'])
         ->name('customers.index');
+
+    // Kelola Loyalty Card
+    Route::get('/loyalty', [AdminLoyaltyController::class, 'index'])
+        ->name('loyalty.index');
+
+    Route::patch('/loyalty/{id}/status', [AdminLoyaltyController::class, 'updateStatus'])
+        ->name('loyalty.update-status');
+
+    Route::put('/loyalty/settings', [AdminLoyaltyController::class, 'updateSettings'])
+        ->name('loyalty.update-settings');
 
     // Kelola Kategori
     Route::get('/categories', [AdminCategoryController::class, 'index'])
@@ -159,7 +177,27 @@ Route::middleware(['role:admin'])->prefix('admin')->name('admin.')->group(functi
     Route::patch('/orders/{order}/status', [AdminOrderController::class, 'updateStatus'])
         ->whereNumber('order')
         ->name('orders.update-status');
-});
+
+    // Laporan Penjualan
+    Route::get('/reports/sales', [SalesReportController::class, 'index'])
+        ->name('reports.sales');
+
+    // Kelola Promo dan Diskon
+    Route::get('/promotions', [PromotionController::class, 'index'])
+        ->name('promotions.index');
+
+    Route::post('/promotions', [PromotionController::class, 'store'])
+        ->name('promotions.store');
+
+    Route::put('/promotions/{id}', [PromotionController::class, 'update'])
+        ->name('promotions.update');
+
+    Route::patch('/promotions/{id}/toggle', [PromotionController::class, 'toggleStatus'])
+        ->name('promotions.toggle');
+
+    Route::delete('/promotions/{id}', [PromotionController::class, 'destroy'])
+        ->name('promotions.destroy');
+    });
 
 // Halaman khusus customer
 Route::middleware(['role:customer'])->group(function () {
